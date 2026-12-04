@@ -23,4 +23,18 @@ for i in 1 2 3 4 5 6; do
   if [[ $i == 6 ]]; then echo "IAM binding failed" >&2; exit 1; fi
   echo "waiting for service account to propagate ($i)"; sleep 10
 done
+
+# Dedicated Cloud Build SA with only what a build needs (new projects give the default one no roles,
+# and granting the compute SA Editor would be far too broad).
+BSA="scout-build@${GCP_PROJECT}.iam.gserviceaccount.com"
+gcloud iam service-accounts describe "$BSA" --project "$GCP_PROJECT" >/dev/null 2>&1 || \
+  gcloud iam service-accounts create scout-build --display-name "Exposure Scout builds" --project "$GCP_PROJECT"
+for role in roles/storage.objectViewer roles/artifactregistry.writer roles/logging.logWriter; do
+  for i in 1 2 3 4 5 6; do
+    if gcloud projects add-iam-policy-binding "$GCP_PROJECT" --member "serviceAccount:${BSA}" \
+        --role "$role" --condition None >/dev/null 2>&1; then break; fi
+    if [[ $i == 6 ]]; then echo "IAM binding $role failed" >&2; exit 1; fi
+    echo "waiting for build service account to propagate ($i)"; sleep 10
+  done
+done
 echo "setup done for ${GCP_PROJECT}"

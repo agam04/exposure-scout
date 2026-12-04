@@ -2,3 +2,5 @@ steps:
   - name: gcr.io/cloud-builders/docker
     args: ["build", "--build-arg", "GIT_SHA=${_SHA}", "-t", "${_IMAGE}", "."]
 images: ["${_IMAGE}"]
+options:
+  logging: CLOUD_LOGGING_ONLY  # required when builds run as a user-managed service account

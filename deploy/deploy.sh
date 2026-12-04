@@ -25,6 +25,7 @@ SECRET_ARG=""
 if ((${#SECRET_FLAGS[@]})); then SECRET_ARG="--set-secrets=$(IFS=,; echo "${SECRET_FLAGS[*]}")"; fi
 
 gcloud builds submit --project "$GCP_PROJECT" --region "$REGION" \
+  --service-account "projects/${GCP_PROJECT}/serviceAccounts/scout-build@${GCP_PROJECT}.iam.gserviceaccount.com" \
   --config deploy/cloudbuild.yaml --substitutions "_IMAGE=${IMAGE},_SHA=${SHA}" .
 
 # shellcheck disable=SC2086
