@@ -16,6 +16,11 @@ gcloud iam service-accounts describe "$SA" --project "$GCP_PROJECT" >/dev/null 2
   gcloud iam service-accounts create scout-run --display-name "Exposure Scout runtime" --project "$GCP_PROJECT"
 
 # Runtime SA reads secrets only. Nothing else.
-gcloud projects add-iam-policy-binding "$GCP_PROJECT" --member "serviceAccount:${SA}" \
-  --role roles/secretmanager.secretAccessor --condition None >/dev/null
+# A new SA can take a few seconds to show up in IAM, so retry.
+for i in 1 2 3 4 5 6; do
+  if gcloud projects add-iam-policy-binding "$GCP_PROJECT" --member "serviceAccount:${SA}" \
+      --role roles/secretmanager.secretAccessor --condition None >/dev/null 2>&1; then break; fi
+  if [[ $i == 6 ]]; then echo "IAM binding failed" >&2; exit 1; fi
+  echo "waiting for service account to propagate ($i)"; sleep 10
+done
 echo "setup done for ${GCP_PROJECT}"
