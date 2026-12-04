@@ -12,7 +12,11 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 - Config refuses SCOUT_GUARDRAILS=off and SCOUT_FIXTURES=on unless SCOUT_ENV=local (tested).
 - GCP project: assignment-4-516718 (Agam created it, 2026-12-04). setup_gcp.sh enabled APIs, created Artifact Registry repo `scout`, runtime SA `scout-run` (secretAccessor only), build SA `scout-build` (objectViewer, artifactregistry.writer, logWriter).
 - Deployed: https://exposure-scout-506810350998.us-west1.run.app, revision on commit 5bfe2d7. Checked with curl 2026-12-04 18:52 UTC: `/` 200 (shows "2026-12-04 10:52 PST", correct for 18:52 UTC), `/static/app.css` 200, `/health` 200 `{"status":"ok","sha":"5bfe2d7"}`. No WARNING+ log entries on that revision.
-- Still open for C0: Neon (waiting on NEON_OWNER_URL in .env), CI run (no GitHub remote yet).
+- Neon (2026-12-04): Agam created project exposure-scout, AWS us-west-2, Postgres 18.7 (Neon default, not 17; CI moved to postgres:18 to match). scripts/setup_neon.py created database `scout`, roles scout_writer and scout_agent_ro with generated passwords (written to .env only), grants, and default privileges set by scout_writer so its tables are readable by the agent role. scripts/migrate.py applied 0001_init.sql.
+- Verified on Neon: scout_agent_ro can SELECT app_meta; INSERT and CREATE TABLE both raise InsufficientPrivilege; scout_writer can UPDATE. tests/test_db.py passed against Neon (1 passed).
+- Secret Manager: DATABASE_URL_AGENT_RO, DATABASE_URL_WRITER, SCOUT_ADMIN_TOKEN, SEC_USER_AGENT. Cloud Run service shows all four as secret refs, not plain env.
+- Deployed b0384a2: `/ready` returns `{"db":"ok","schema":"c0"}` 200 (read-only role through Secret Manager), `/` 200, `/health` 200.
+- Still open for C0: CI run (gh not logged in, no GitHub remote yet).
 - Bugs/fixes:
   - ruff UP017 (timezone.utc -> UTC), mypy unused ignore in db.py.
   - IAM binding failed right after creating the SA (propagation). Added a retry loop in setup_gcp.sh.
