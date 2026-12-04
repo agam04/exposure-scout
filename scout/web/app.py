@@ -6,10 +6,11 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from scout import db
 from scout.config import get_settings
 from scout.logging import setup_logging
 from scout.timeutil import display, utcnow
@@ -27,6 +28,17 @@ templates = Jinja2Templates(directory=HERE / "templates")
 def health() -> dict[str, Any]:
     # Cheap on purpose: no DB, no network. Cloud Run probes hit this.
     return {"status": "ok", "sha": get_settings().git_sha}
+
+
+@app.get("/ready")
+def ready() -> JSONResponse:
+    # Not a Cloud Run probe. Proves the deployed service reaches Neon with the read-only role.
+    try:
+        with db.connect("ro") as conn:
+            row = conn.execute("SELECT value FROM app_meta WHERE key = 'schema'").fetchone()
+        return JSONResponse({"db": "ok", "schema": row[0] if row else None})
+    except Exception as e:  # noqa: BLE001 - report the class only, never the DSN
+        return JSONResponse({"db": "error", "error": type(e).__name__}, status_code=503)
 
 
 @app.get("/", response_class=HTMLResponse)

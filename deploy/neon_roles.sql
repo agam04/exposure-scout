@@ -1,3 +1,4 @@
+-- Superseded by scripts/setup_neon.py (generates passwords, writes .env). Kept for reference.
 -- Run ONCE as the Neon project owner (e.g. in the Neon SQL editor), after replacing the two passwords.
 -- G4: the agent connects as scout_agent_ro (SELECT only). persist + approvals use scout_writer.
 CREATE ROLE scout_writer LOGIN PASSWORD 'REPLACE_WRITER_PASSWORD';
