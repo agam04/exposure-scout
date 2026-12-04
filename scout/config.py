@@ -12,7 +12,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # Postgres (Neon). Two roles, see AGENTS.md G4. Optional at boot so /healthz never needs the DB.
+    # Postgres (Neon). Two roles, see AGENTS.md G4. Optional at boot so /health never needs the DB.
     database_url_agent_ro: SecretStr | None = None
     database_url_writer: SecretStr | None = None
 
