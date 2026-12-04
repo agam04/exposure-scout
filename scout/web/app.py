@@ -22,7 +22,8 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
 
 
-@app.get("/healthz")
+# Not /healthz: Cloud Run's front end reserves some paths ending in "z" and answers 404 itself.
+@app.get("/health")
 def healthz() -> dict[str, Any]:
     # Cheap on purpose: no DB, no network. Cloud Run probes hit this.
     return {"status": "ok", "sha": get_settings().git_sha}

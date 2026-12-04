@@ -16,9 +16,9 @@ One phase at a time. Stop after each phase, show Agam what you verified, and giv
 - `pyproject.toml` / `requirements.txt` with exact pins, ruff, mypy, pytest, a Makefile (`make check` = lint + types + tests).
 - Neon connection, migrations (alembic or plain SQL files), the two DB roles (`scout_agent_ro`, `scout_writer`). Ask Agam for connection strings.
 - Dockerfile (non-root), `deploy/deploy.sh` for Cloud Run, Secret Manager for secrets, JSON logging. Ask before creating any GCP resource.
-- `/healthz` (no outside calls) and an empty page.
+- `/health` (no outside calls; Cloud Run reserves `/healthz`) and an empty page.
 
-**Done when:** the deployed URL serves the page, `/healthz` is green, and `make check` passes in CI.
+**Done when:** the deployed URL serves the page, `/health` is green, and `make check` passes in CI.
 
 ## C1. EDGAR client + LLM smoke check (half a day)
 

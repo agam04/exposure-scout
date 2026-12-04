@@ -7,8 +7,8 @@ from scout.web.app import app
 client = TestClient(app)
 
 
-def test_healthz_is_cheap_and_green() -> None:
-    r = client.get("/healthz")
+def test_health_is_cheap_and_green() -> None:
+    r = client.get("/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
 

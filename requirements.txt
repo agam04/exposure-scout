@@ -6,3 +6,6 @@ pydantic==2.14.4
 pydantic-settings==2.16.4
 psycopg[binary]==3.3.9
 tzdata==2026.6
+# FastAPI 0.165 calls _logs.get_logger() with a signature that breaks on opentelemetry-api 1.46.0
+# (TypeError on every request, seen on Cloud Run 2026-12-04). 1.45.3 works.
+opentelemetry-api==1.45.3

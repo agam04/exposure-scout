@@ -4,8 +4,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PORT=8080
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.lock .
+RUN pip install --no-deps -r requirements.lock
 
 COPY scout ./scout
 COPY migrations ./migrations
@@ -18,5 +18,5 @@ ENV GIT_SHA=${GIT_SHA}
 RUN useradd --uid 10001 --no-create-home scout
 USER scout
 
-CMD ["sh", "-c", "exec uvicorn scout.web.app:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["python", "-m", "scout.web.serve"]
 # CAPMAP:DEPLOY:end

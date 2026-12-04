@@ -40,5 +40,5 @@ gcloud run deploy "$SERVICE" --project "$GCP_PROJECT" --region "$REGION" \
 
 URL="$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT" --region "$REGION" --format 'value(status.url)')"
 echo "deployed ${SHA} to ${URL}"
-curl -fsS --max-time 20 "${URL}/healthz" && echo
+curl -fsS --max-time 20 "${URL}/health" && echo
 # CAPMAP:DEPLOY:end
