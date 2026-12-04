@@ -1,0 +1,19 @@
+# Gold question set. AGAM LABELS THIS. Claude Code must not fill in gold answers.
+# Every gold company must be checked against a real filing (put the accession number in `source`).
+# Aim for about 25 questions. Mix easy ones (the company names its supplier outright) with hard ones
+# (customers hidden as "Customer A", subsidiaries, name variants).
+
+questions:
+  - id: q01
+    question: "Which US companies disclose depending on TSMC for manufacturing?"
+    target: TSM
+    window: {start: "2024-01-01", end: "2026-11-30"}
+    gold:
+      # - {company: "", cik: "", relationship: supplier_of_target_customer, source: "accession no."}
+    notes: "TO LABEL"
+  - id: q02
+    question: "Who relies on Corning as a supplier?"
+    target: GLW
+    window: {start: "2024-01-01", end: "2026-11-30"}
+    gold: []
+    notes: "TO LABEL"

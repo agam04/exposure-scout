@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Build on Cloud Build and deploy to Cloud Run. Secrets come from Secret Manager, never from this file.
+# Usage: GCP_PROJECT=... ./deploy/deploy.sh
+# CAPMAP:DEPLOY:start
+set -euo pipefail
+
+: "${GCP_PROJECT:?set GCP_PROJECT}"
+REGION="${REGION:-us-west1}"
+SERVICE="${SERVICE:-exposure-scout}"
+REPO="${REPO:-scout}"
+SHA="$(git rev-parse --short HEAD)"
+if [[ -n "$(git status --porcelain)" ]]; then SHA="${SHA}-dirty"; fi
+IMAGE="${REGION}-docker.pkg.dev/${GCP_PROJECT}/${REPO}/${SERVICE}:${SHA}"
+
+# Secrets that exist in Secret Manager get mounted as env vars. Missing ones are skipped, so C0 can ship
+# before the DB and NIM key exist.
+SECRETS=(DATABASE_URL_AGENT_RO DATABASE_URL_WRITER NIM_API_KEY SCOUT_ADMIN_TOKEN SEC_USER_AGENT)
+SECRET_FLAGS=()
+for s in "${SECRETS[@]}"; do
+  if gcloud secrets describe "$s" --project "$GCP_PROJECT" >/dev/null 2>&1; then
+    SECRET_FLAGS+=("${s}=${s}:latest")
+  fi
+done
+SECRET_ARG=""
+if ((${#SECRET_FLAGS[@]})); then SECRET_ARG="--set-secrets=$(IFS=,; echo "${SECRET_FLAGS[*]}")"; fi
+
+gcloud builds submit --project "$GCP_PROJECT" --region "$REGION" \
+  --config deploy/cloudbuild.yaml --substitutions "_IMAGE=${IMAGE},_SHA=${SHA}" .
+
+# shellcheck disable=SC2086
+gcloud run deploy "$SERVICE" --project "$GCP_PROJECT" --region "$REGION" \
+  --image "$IMAGE" \
+  --service-account "scout-run@${GCP_PROJECT}.iam.gserviceaccount.com" \
+  --allow-unauthenticated \
+  --min-instances 0 --max-instances 2 --concurrency 20 \
+  --cpu 1 --memory 1Gi --timeout 600 \
+  --set-env-vars "SCOUT_ENV=prod,DISPLAY_TZ=America/Los_Angeles,GIT_SHA=${SHA}" \
+  ${SECRET_ARG}
+
+URL="$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT" --region "$REGION" --format 'value(status.url)')"
+echo "deployed ${SHA} to ${URL}"
+curl -fsS --max-time 20 "${URL}/healthz" && echo
+# CAPMAP:DEPLOY:end
