@@ -5,7 +5,7 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 ## Phase log
 <!-- For each phase: date, what changed, what was verified on the deployed service and how, bugs and fixes, mostly AI-written files -->
 
-### C0 scaffold (2026-12-03, in progress)
+### C0 scaffold (2026-12-03 to 2026-12-04, done)
 - Changed: package layout (scout/{edgar,agent,memory,guardrails,web}), exact pins (requirements*.txt), pyproject (ruff, mypy strict, pytest), Makefile, settings with SecretStr, JSON logging for Cloud Logging, UTC/display-tz helpers, /health + index page, plain-SQL migration runner, Neon role SQL, non-root Dockerfile, Cloud Build + Cloud Run deploy script, GCP setup script, GitHub Actions CI with a Postgres 17 service.
 - Verified locally: `make check` = ruff clean, mypy strict clean, 11 passed, 1 skipped (test_db needs TEST_DATABASE_URL; runs in CI).
 - Timezone tests: near-midnight UTC (shows previous day in LA), PDT in summer, DST switch on 2026-11-01, naive datetimes refused.
@@ -16,7 +16,8 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 - Verified on Neon: scout_agent_ro can SELECT app_meta; INSERT and CREATE TABLE both raise InsufficientPrivilege; scout_writer can UPDATE. tests/test_db.py passed against Neon (1 passed).
 - Secret Manager: DATABASE_URL_AGENT_RO, DATABASE_URL_WRITER, SCOUT_ADMIN_TOKEN, SEC_USER_AGENT. Cloud Run service shows all four as secret refs, not plain env.
 - Deployed b0384a2: `/ready` returns `{"db":"ok","schema":"c0"}` 200 (read-only role through Secret Manager), `/` 200, `/health` 200.
-- Still open for C0: CI run (gh not logged in, no GitHub remote yet).
+- CI: private repo github.com/agam04/exposure-scout. Run 47455885327 on main: ruff clean, mypy clean (14 files), 13 passed, 0 skipped (test_db ran against the postgres:18 service container).
+- C0 done criteria met: deployed URL serves the page, /health green, make check passes in CI.
 - Bugs/fixes:
   - ruff UP017 (timezone.utc -> UTC), mypy unused ignore in db.py.
   - IAM binding failed right after creating the SA (propagation). Added a retry loop in setup_gcp.sh.
