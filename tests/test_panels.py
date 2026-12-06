@@ -132,3 +132,19 @@ def test_panels_render_empty_run() -> None:
     }
     html = templates.get_template("_panels.html").render(ctx)
     assert "Researching" in html and 'hx-trigger="every 3s"' in html
+
+
+def test_approval_card_for_admin_and_for_visitors() -> None:
+    run = {**CTX["run"], "status": "awaiting_approval", "pending_gate": "publish", "gate_payload": {"kind": "publish"}}
+    ctx = {**CTX, "run": run, "approvals": []}
+    html = templates.get_template("_panels.html").render(ctx)
+    assert "Approval needed" in html and 'name="exclude" value="f1"' in html and 'value="approve"' in html
+    html2 = templates.get_template("_panels.html").render({**ctx, "admin": False})
+    assert "Waiting for an admin" in html2 and 'value="approve"' not in html2
+    budget = {
+        **run,
+        "pending_gate": "budget",
+        "gate_payload": {"kind": "budget", "estimate": 200000, "cap": 150000, "sub_questions": 4},
+    }
+    html3 = templates.get_template("_panels.html").render({**ctx, "run": budget})
+    assert "200000" in html3 and "Research has not started" in html3

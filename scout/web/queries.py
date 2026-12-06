@@ -83,3 +83,10 @@ def recent_reports(limit: int = 20) -> list[dict[str, Any]]:
         " ORDER BY r.created_at DESC LIMIT %s",
         (limit,),
     )
+
+
+def approvals(run_id: str) -> list[dict[str, Any]]:
+    return _rows(
+        "SELECT created_at, gate, decision, excluded, actor FROM approvals WHERE run_id = %s ORDER BY created_at",
+        (run_id,),
+    )

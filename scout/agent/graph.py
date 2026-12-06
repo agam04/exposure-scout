@@ -1,8 +1,10 @@
 """Main agent graph:
 
-    intake -> plan -> research -> check_plan -> (revise_plan -> research)* -> synthesize -> persist
+    intake -> load_memory -> plan -> budget_gate -> research -> check_plan -> (revise_plan -> research)*
+           -> synthesize -> persist_draft -> approval_gate -> finalize
 
-C4 adds load_memory, C5 the approval gate."""
+approval_gate and budget_gate pause the run with interrupt(); only the authenticated approval endpoint
+resumes it (F4, G4). Checkpoints live in Postgres, so a paused run survives a restart."""
 
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ from typing import Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import interrupt
 
 from scout.agent import prompts
 from scout.agent.deps import Deps
@@ -19,6 +22,7 @@ from scout.agent.planning import code_triggers, primary_trigger
 from scout.agent.research import build_research_graph, check_query
 from scout.agent.schemas import Judge, Plan, Revision, SubQuestion
 from scout.edgar.companies import ALIASES, Company, norm_name
+from scout.guardrails import events
 from scout.guardrails.budget import BudgetGuard
 from scout.llm.nim import LlmError
 
@@ -44,6 +48,10 @@ class RunState(TypedDict, total=False):
     budget_exceeded: bool
     suppressed: list[list[str]]
     memory: dict[str, Any]
+    token_cap: int
+    publish_gate: bool
+    decision: dict[str, Any]
+    final_status: str
     findings: list[dict[str, Any]]
     seen_keys: list[list[str]]
     tokens: int
@@ -187,7 +195,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
                     "window": state["window"],
                     "forms": state["forms"],
                     "max_rounds": max_rounds,
-                    "max_tokens": budget.max_tokens,
+                    "max_tokens": state.get("token_cap") or budget.max_tokens,
                     "suppressed": state.get("suppressed", []),
                     "round": 1,
                     "query": sq["queries"][0],
@@ -201,7 +209,10 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             findings += new
             done.append(sq["id"])
             drops = [d for r in out.get("rounds", []) for d in r.get("drops", [])]
-            over = out.get("status") == "budget_exceeded" or budget.tokens_exceeded(tokens, run_id=state["run_id"])
+            cap = state.get("token_cap") or budget.max_tokens
+            over = out.get("status") == "budget_exceeded" or tokens >= cap
+            if over and out.get("status") != "budget_exceeded":
+                budget.tokens_exceeded(tokens, run_id=state["run_id"])
             results.append(
                 {
                     "sub_question": sq,
@@ -330,8 +341,8 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             summary = f"No verified disclosures linking US filers to {target} were found in this window."
         return {"report": {"summary": summary, "companies": companies, "n_findings": len(findings)}}
 
-    async def persist(state: RunState) -> dict[str, Any]:
-        # Writer role: only here (and the approval endpoint, C5). G4.
+    async def persist_draft(state: RunState) -> dict[str, Any]:
+        # Writer role: here, finalize, and the approval endpoint only. G4.
         meta = {
             "plan": state["plan"],
             "original_plan": state.get("original_plan"),
@@ -348,6 +359,49 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
         )
         return {"report_id": report_id}
 
+    # CAPMAP:F4:start
+    async def budget_gate(state: RunState) -> dict[str, Any]:
+        """Gate 2: if the plan's estimate is over the run budget, a human decides before research starts."""
+        if state.get("mode") == "single_shot":
+            return {}
+        n = len(state["plan"]["sub_questions"])
+        estimate = budget.estimate(n, s.max_rounds)
+        if estimate <= budget.max_tokens:
+            return {}
+        answer = interrupt({"kind": "budget", "estimate": estimate, "cap": budget.max_tokens, "sub_questions": n})
+        decision = _clean_decision(answer, allowed_ids=set(), run_id=state["run_id"])
+        if decision["decision"] != "approve":
+            return {"final_status": "rejected", "decision": decision}
+        return {"token_cap": int(estimate * 1.2), "decision": decision}
+
+    def after_budget_gate(state: RunState) -> Literal["research", "__end__"]:
+        return "__end__" if state.get("final_status") == "rejected" else "research"
+
+    async def approval_gate(state: RunState) -> dict[str, Any]:
+        """Gate 1: a finished report is a draft until a human approves it. The run pauses here; the
+        resume value comes only from the authenticated approval endpoint."""
+        if state.get("publish_gate") is False:
+            return {"decision": {"decision": "none"}}
+        ids = deps.store.finding_ids(state["report_id"])
+        answer = interrupt(
+            {
+                "kind": "publish",
+                "report_id": state["report_id"],
+                "n_findings": len(ids),
+                "budget_exceeded": state.get("budget_exceeded", False),
+            }
+        )
+        return {"decision": _clean_decision(answer, allowed_ids=set(ids), run_id=state["run_id"])}
+
+    async def finalize(state: RunState) -> dict[str, Any]:
+        d = state.get("decision") or {}
+        if d.get("decision") not in ("approve", "reject"):
+            return {"final_status": "budget_exceeded" if state.get("budget_exceeded") else "done"}
+        status = deps.store.finalize(state["report_id"], d["decision"], d.get("exclude", []))
+        return {"final_status": status}
+
+    # CAPMAP:F4:end
+
     g = StateGraph(RunState)
     g.add_node("intake", intake)
     g.add_node("plan", plan)
@@ -355,17 +409,23 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
     g.add_node("check_plan", check_plan)
     g.add_node("revise_plan", revise_plan)
     g.add_node("synthesize", synthesize)
-    g.add_node("persist", persist)
+    g.add_node("persist_draft", persist_draft)
+    g.add_node("budget_gate", budget_gate)
+    g.add_node("approval_gate", approval_gate)
+    g.add_node("finalize", finalize)
     g.add_edge(START, "intake")
     g.add_node("load_memory", load_memory)
     g.add_edge("intake", "load_memory")
     g.add_edge("load_memory", "plan")
-    g.add_edge("plan", "research")
+    g.add_edge("plan", "budget_gate")
+    g.add_conditional_edges("budget_gate", after_budget_gate, ["research", END])
     g.add_edge("research", "check_plan")
     g.add_conditional_edges("check_plan", after_check, ["revise_plan", "synthesize"])
     g.add_conditional_edges("revise_plan", after_revise, ["research", "synthesize"])
-    g.add_edge("synthesize", "persist")
-    g.add_edge("persist", END)
+    g.add_edge("synthesize", "persist_draft")
+    g.add_edge("persist_draft", "approval_gate")
+    g.add_edge("approval_gate", "finalize")
+    g.add_edge("finalize", END)
     return g.compile(checkpointer=checkpointer)
 
 
@@ -422,3 +482,13 @@ def _count_keys(drops: list[dict[str, Any]]) -> dict[str, int]:
         if d["reason"] == "memory_correction" and d.get("memory_key"):
             out[d["memory_key"]] = out.get(d["memory_key"], 0) + 1
     return out
+
+
+def _clean_decision(answer: Any, *, allowed_ids: set[str], run_id: str) -> dict[str, Any]:
+    """The resume value is checked by code: decision must be approve/reject, excluded ids must be findings
+    of this report. Anything else counts as a rejection and is logged (G4)."""
+    if not isinstance(answer, dict) or answer.get("decision") not in ("approve", "reject"):
+        events.record("G4", "bad_resume_value", run_id=run_id, raw_input=str(answer)[:500])
+        return {"decision": "reject", "exclude": [], "note": "invalid decision payload"}
+    exclude = [str(x) for x in answer.get("exclude", []) if str(x) in allowed_ids]
+    return {"decision": answer["decision"], "exclude": exclude, "actor": str(answer.get("actor", ""))[:40]}

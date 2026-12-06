@@ -51,8 +51,9 @@ def sec_transport(search: Callable[[str], dict[str, Any]], docs: dict[str, str])
 class ScriptedLLM:
     """Returns scripted outputs per node, in order, and records every prompt it was shown."""
 
-    def __init__(self, script: dict[str, list[dict[str, Any]]]) -> None:
+    def __init__(self, script: dict[str, list[dict[str, Any]]], tokens_per_call: int = 120) -> None:
         self.script = {k: list(v) for k, v in script.items()}
+        self.tokens_per_call = tokens_per_call
         self.seen: list[tuple[str, list[dict[str, str]]]] = []
 
     async def structured(self, node, messages, schema, *, run_id=None, model=None, mode=None):  # type: ignore[no-untyped-def]
@@ -62,7 +63,8 @@ class ScriptedLLM:
             raise LlmError("schema", "fake", msg=f"no scripted reply for {node}")
         value = schema.model_validate(self.script[node].pop(0))
         assert isinstance(value, BaseModel)
-        return Result(value, "fake", False, 100, 20, 1, False)
+        t = self.tokens_per_call
+        return Result(value, "fake", False, t - t // 6, t // 6, 1, False)
 
     def prompts_for(self, node: str) -> str:
         return "\n".join(json.dumps(m) for n, ms in self.seen if n == node for m in ms)

@@ -38,3 +38,8 @@ ol.rounds li { margin-bottom:.8rem; }
 form.correct { display:flex; gap:.3rem; flex-wrap:wrap; margin-top:.4rem; }
 form.correct button, form.inline button { padding:.2rem .6rem; font-size:.85rem; }
 form.correct input, form.correct select, form.inline input { font:inherit; font-size:.85rem; }
+.approval { border-color:var(--warn); }
+form.approve fieldset { border:1px solid var(--line); border-radius:6px; margin:.5rem 0; }
+form.approve label { display:block; margin:.3rem 0; }
+button.secondary { background:transparent; color:var(--fg); border:1px solid var(--line); }
+tr.excluded { opacity:.45; text-decoration:line-through; }

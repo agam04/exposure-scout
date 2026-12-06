@@ -7,6 +7,33 @@
   {% if run.error %}<br><span class="error-inline">error: {{ run.error }}</span>{% endif %}
 </p>
 
+{% if run.status == "awaiting_approval" %}
+<section class="panel approval" id="approval">
+  <h2>Approval needed <span class="hint">F4: the run is paused and saved in Postgres; it resumes only on a human decision</span></h2>
+  {% set gp = run.gate_payload or {} %}
+  {% if run.pending_gate == "budget" %}
+    <p>The plan is estimated at <strong>{{ gp.estimate }}</strong> tokens for {{ gp.sub_questions }} sub-questions, over the run budget of <strong>{{ gp.cap }}</strong>. Research has not started.</p>
+  {% else %}
+    <p>The draft report has <strong>{{ findings | length }}</strong> verified finding{{ "s" if findings | length != 1 }}. Publishing makes it part of the shared watchlist feed and the memory for this company.{% if gp.budget_exceeded %} The run hit its token budget before finishing.{% endif %}</p>
+  {% endif %}
+  {% if admin %}
+  <form method="post" action="/runs/{{ run.id }}/approval" class="approve">
+    <input type="hidden" name="gate" value="{{ run.pending_gate }}">
+    {% if run.pending_gate == "publish" and findings %}
+    <fieldset><legend>Leave out of the published report</legend>
+      {% for f in findings %}<label><input type="checkbox" name="exclude" value="{{ f.id }}"> {{ f.exposed_company }} ({{ f.target_role }}): <q>{{ f.quote[:140] }}{% if f.quote | length > 140 %}…{% endif %}</q></label>{% endfor %}
+    </fieldset>
+    {% endif %}
+    <button type="submit" name="decision" value="approve">Approve</button>
+    <button type="submit" name="decision" value="reject" class="secondary">Reject</button>
+  </form>
+  {% else %}
+  <p class="muted">Waiting for an admin. <a href="/admin">Sign in as admin</a> to approve or reject.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% if approvals %}<p class="muted">Decisions: {% for a in approvals %}{{ a.gate }} <strong>{{ a.decision }}</strong> by {{ a.actor }} at {{ a.created_at | when }}{% if a.excluded %} ({{ a.excluded | length }} left out){% endif %}; {% endfor %}</p>{% endif %}
+
 <section class="panel" id="report">
   <h2>Report</h2>
   {% if report %}
@@ -27,7 +54,7 @@
       <thead><tr><th>Exposed company</th><th>Link</th><th>Quote</th><th>Source</th></tr></thead>
       <tbody>
       {% for f in findings %}
-      <tr>
+      <tr{% if f.excluded %} class="excluded"{% endif %}>
         <td>{{ f.exposed_company }}{% if f.exposed_cik %}<br><span class="muted">CIK {{ f.exposed_cik }}</span>{% endif %}
             {% if f.exposed_status != "resolved" %}<br><span class="tag">{{ f.exposed_status }}</span>{% endif %}</td>
         <td>{{ report.target_name }} is a <strong>{{ f.target_role }}</strong></td>

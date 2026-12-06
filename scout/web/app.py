@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -13,16 +16,34 @@ from scout import db
 from scout.config import get_settings
 from scout.guardrails import events
 from scout.logging import setup_logging
-from scout.web import debug, memory, runs
+from scout.web import approvals, debug, memory, runs
 
 HERE = Path(__file__).resolve().parent
 
 setup_logging()
-app = FastAPI(title="Exposure Scout", docs_url=None, redoc_url=None)
+log = logging.getLogger("scout.app")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if get_settings().database_url_writer is not None:
+        try:
+            from scout.agent.runner import mark_stale_runs
+
+            n = mark_stale_runs()
+            if n:
+                log.warning("marked stale runs failed", extra={"count": n})
+        except Exception as e:  # noqa: BLE001 - startup must not fail on this
+            log.error("stale run check failed: %s", type(e).__name__)
+    yield
+
+
+app = FastAPI(title="Exposure Scout", docs_url=None, redoc_url=None, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 app.include_router(debug.router)
 app.include_router(runs.router)
 app.include_router(memory.router)
+app.include_router(approvals.router)
 
 if get_settings().database_url_log is not None:
     events.set_default_sink(events.DbSink())

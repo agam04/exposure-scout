@@ -14,6 +14,10 @@ class ReportStore(Protocol):
         self, run_id: str, target: dict[str, str], summary: str, findings: list[dict[str, Any]], meta: dict[str, Any]
     ) -> str: ...
 
+    def finding_ids(self, report_id: str) -> list[str]: ...
+
+    def finalize(self, report_id: str, decision: str, excluded: list[str]) -> str: ...
+
 
 class MemoryStore:
     def __init__(self) -> None:
@@ -23,8 +27,21 @@ class MemoryStore:
         self, run_id: str, target: dict[str, str], summary: str, findings: list[dict[str, Any]], meta: dict[str, Any]
     ) -> str:
         rid = str(uuid.uuid4())
-        self.saved.append({"id": rid, "run_id": run_id, "summary": summary, "findings": findings, "meta": meta})
+        fs = [{**f, "id": str(uuid.uuid4())} for f in findings]
+        self.saved.append(
+            {"id": rid, "run_id": run_id, "summary": summary, "findings": fs, "meta": meta, "status": "draft"}
+        )
         return rid
+
+    def finding_ids(self, report_id: str) -> list[str]:
+        return [f["id"] for r in self.saved if r["id"] == report_id for f in r["findings"]]
+
+    def finalize(self, report_id: str, decision: str, excluded: list[str]) -> str:
+        status = "published" if decision == "approve" else "rejected"
+        for r in self.saved:
+            if r["id"] == report_id:
+                r["status"], r["excluded"] = status, excluded
+        return status
 
 
 class DbStore:
@@ -65,3 +82,24 @@ class DbStore:
                 "UPDATE runs SET plan = %s::jsonb, updated_at = now() WHERE id = %s", (json.dumps(meta), run_id)
             )
         return report_id
+
+    def finding_ids(self, report_id: str) -> list[str]:
+        with db.connect("ro") as conn:
+            rows = conn.execute("SELECT id FROM findings WHERE report_id = %s", (report_id,)).fetchall()
+        return [str(r[0]) for r in rows]
+
+    def finalize(self, report_id: str, decision: str, excluded: list[str]) -> str:
+        """After a human decision (F4). Writer role."""
+        status = "published" if decision == "approve" else "rejected"
+        with db.connect("writer") as conn, conn.transaction():
+            if excluded:
+                conn.execute(
+                    "UPDATE findings SET excluded = true WHERE report_id = %s AND id = ANY(%s::uuid[])",
+                    (report_id, excluded),
+                )
+            conn.execute(
+                "UPDATE reports SET status = %s, published_at = CASE WHEN %s = 'published' THEN now() END"
+                " WHERE id = %s",
+                (status, status, report_id),
+            )
+        return status

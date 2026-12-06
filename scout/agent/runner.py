@@ -4,6 +4,7 @@ the run row's status (writer role); nodes only read, append telemetry, or persis
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from datetime import date
 from typing import Any, Literal
@@ -92,11 +93,50 @@ def set_status(run_id: str, status: str, error: str | None = None) -> None:
         )
 
 
+def set_gate(run_id: str, kind: str | None, payload: dict[str, Any] | None) -> None:
+    with db.connect("writer") as conn:
+        conn.execute(
+            "UPDATE runs SET status = %s, pending_gate = %s, gate_payload = %s::jsonb, updated_at = now()"
+            " WHERE id = %s",
+            (
+                "awaiting_approval" if kind else "running",
+                kind,
+                json.dumps(payload, default=str) if payload else None,
+                run_id,
+            ),
+        )
+
+
+def _settle(run_id: str, out: dict[str, Any]) -> None:
+    """Record where the graph stopped: paused at a gate, or finished."""
+    pending = out.get("__interrupt__")
+    if pending:
+        payload = pending[0].value if hasattr(pending[0], "value") else {}
+        set_gate(run_id, str(payload.get("kind", "publish")), payload)
+        return
+    status = out.get("final_status") or ("budget_exceeded" if out.get("budget_exceeded") else "done")
+    set_status(run_id, status)
+
+
+async def _guarded(run_id: str, coro: Any) -> dict[str, Any]:
+    try:
+        out: dict[str, Any] = await coro
+        _settle(run_id, out)
+        return out
+    except LlmError as e:
+        log.error("run failed", extra={"run_id": run_id, "kind": e.kind})
+        set_status(run_id, "failed", f"llm:{e.kind}")
+    except Exception as e:  # noqa: BLE001 - the run row must always end in a final state
+        log.exception("run failed", extra={"run_id": run_id})
+        set_status(run_id, "failed", type(e).__name__)
+    return {}
+
+
 async def execute(run_id: str, question: str, target: Company, window: tuple[date, date], mode: str) -> dict[str, Any]:
     set_status(run_id, "running")
-    try:
-        deps = await get_deps()
-        graph = build_graph(deps, checkpointer=await checkpointer())
+
+    async def go() -> dict[str, Any]:
+        graph = build_graph(await get_deps(), checkpointer=await checkpointer())
         out: dict[str, Any] = await graph.ainvoke(
             {
                 "run_id": run_id,
@@ -108,15 +148,44 @@ async def execute(run_id: str, question: str, target: Company, window: tuple[dat
             },
             config={"configurable": {"thread_id": run_id}},
         )
-        set_status(run_id, "budget_exceeded" if out.get("budget_exceeded") else "done")
         return out
-    except LlmError as e:
-        log.error("run failed", extra={"run_id": run_id, "kind": e.kind})
-        set_status(run_id, "failed", f"llm:{e.kind}")
-    except Exception as e:  # noqa: BLE001 - the run row must always end in a final state
-        log.exception("run failed", extra={"run_id": run_id})
-        set_status(run_id, "failed", type(e).__name__)
-    return {}
+
+    return await _guarded(run_id, go())
+
+
+async def resume(run_id: str, decision: dict[str, Any]) -> dict[str, Any]:
+    """Continue a paused run from its Postgres checkpoint with a human decision (F4). Works in a new
+    process or container: nothing about the paused run lives in memory."""
+    set_gate(run_id, None, None)
+
+    async def go() -> dict[str, Any]:
+        from langgraph.types import Command
+
+        graph = build_graph(await get_deps(), checkpointer=await checkpointer())
+        out: dict[str, Any] = await graph.ainvoke(
+            Command(resume=decision), config={"configurable": {"thread_id": run_id}}
+        )
+        return out
+
+    return await _guarded(run_id, go())
+
+
+def start_resume(run_id: str, decision: dict[str, Any]) -> None:
+    task = asyncio.create_task(resume(run_id, decision))
+    _tasks.add(task)
+    task.add_done_callback(_tasks.discard)
+
+
+def mark_stale_runs(minutes: int = 15) -> int:
+    """A run left 'running' by an instance that stopped will never finish. Mark it failed so the UI and
+    evals do not wait on it. Paused runs (awaiting_approval) are not touched: they resume from Postgres."""
+    with db.connect("writer") as conn:
+        cur = conn.execute(
+            "UPDATE runs SET status = 'failed', error = 'interrupted: instance stopped mid-run', updated_at = now()"
+            " WHERE status IN ('queued', 'running') AND updated_at < now() - make_interval(mins => %s)",
+            (minutes,),
+        )
+        return cur.rowcount
 
 
 def start(question: str, target: Company, window: tuple[date, date], mode: Literal["agent", "single_shot"]) -> str:

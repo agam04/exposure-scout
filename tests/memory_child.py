@@ -59,6 +59,7 @@ async def main(target_cik: str) -> None:
             "window": ["2024-01-01", "2026-11-30"],
             "forms": ["10-K"],
             "mode": "agent",
+            "publish_gate": False,
         },
         config={"configurable": {"thread_id": run_id}},
     )

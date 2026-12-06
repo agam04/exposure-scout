@@ -115,6 +115,7 @@ def start(mode: str = "agent") -> dict[str, Any]:
         "window": ["2024-01-01", "2026-11-30"],
         "forms": ["10-K"],
         "mode": mode,
+        "publish_gate": False,  # these tests stop before the human gate; tests/test_approval.py covers it
     }
 
 
@@ -184,8 +185,14 @@ async def test_single_shot_has_one_round_and_no_revision() -> None:
 
 @pytest.mark.anyio
 async def test_budget_exceeded_stops_research() -> None:
-    tiny = Settings(sec_user_agent="t t@example.com", scout_env="test", max_tokens_per_run=50, _env_file=None)  # type: ignore[call-arg]
-    llm = ScriptedLLM({"plan": [{"sub_questions": [SQ, {**SQ, "id": "sq2"}]}], "grade": [GIVE_UP] * 5})
+    # Estimate 2 sq x 2 rounds x 9k = 36k fits under the 40k cap, so Gate 2 does not fire; actual use does not:
+    # plan (20k) + sq1 grade (20k) reaches the cap, so sq2 never starts.
+    tiny = Settings(
+        sec_user_agent="t t@example.com", scout_env="test", max_tokens_per_run=40_000, max_rounds=2, _env_file=None
+    )  # type: ignore[call-arg]
+    llm = ScriptedLLM(
+        {"plan": [{"sub_questions": [SQ, {**SQ, "id": "sq2"}]}], "grade": [GIVE_UP] * 5}, tokens_per_call=20_000
+    )
     d, revs, store = deps(llm, s=tiny, settings=tiny)
     out = await build_graph(d).ainvoke(start())
     assert out["budget_exceeded"] is True

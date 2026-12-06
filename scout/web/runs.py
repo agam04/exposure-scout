@@ -22,7 +22,7 @@ from scout.web.auth import is_admin
 from scout.web.templating import templates
 
 router = APIRouter()
-ACTIVE = {"queued", "running"}
+ACTIVE = {"queued", "running"}  # page polls while in these states
 limiter = IpRateLimiter(get_settings().api_rate_limit_per_min)
 
 
@@ -123,6 +123,7 @@ def _ctx(run_id: str) -> dict[str, Any]:
         "tokens": meta.get("tokens"),
         "events": queries.guardrail_events(run_id),
         "revisions": queries.plan_revisions(run_id),
+        "approvals": queries.approvals(run_id),
         "memory": meta.get("memory") or {},
         "original_plan": (meta.get("original_plan") or {}).get("sub_questions", []),
     }

@@ -13,7 +13,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC"]
 ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S", "E501"]
+"tests/*" = ["S", "E501", "ASYNC221"]
 
 [tool.mypy]
 python_version = "3.12"
