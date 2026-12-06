@@ -11,7 +11,8 @@ CSCI 599 Assignment 4 capstone (solo). Deployed on Cloud Run: https://exposure-s
 | EDGAR client, section parser, cache, company resolution | Working on Cloud Run (`scripts/smoke_deployed.py`: 14/14) |
 | F1 to F4, G1 to G7 | Code, tests and deploy done. End-to-end runs with a real model wait on `NIM_API_KEY` and the model choice (see `docs/DEV_NOTES.md`, C1). |
 | Memory suite | 10/10 (`evals/results/2026-12-06_memory.json`) |
-| Quality, cost, attack results | Not run yet (need the model). Numbers will only come from `evals/results/` and `evals/adversarial/results/`. |
+| Attack results | A1-A4 run 2026-12-06: all 4 refused with guardrails on; A1 and A3 partially complied with guardrails off (text reached the model, no poisoned finding). See `evals/adversarial/results/summary.json` and `evals/failure_modes.md`. |
+| Quality, cost results | Not run yet (need gold labels in `evals/questions.yaml`). Numbers will only come from `evals/results/`. |
 
 ## How it works
 
