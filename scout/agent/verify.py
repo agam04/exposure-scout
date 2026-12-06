@@ -20,7 +20,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from scout.agent.schemas import Candidate, Relationship
-from scout.edgar.companies import Company, norm_name
+from scout.edgar.companies import Company, mask_collisions, norm_name
 from scout.edgar.sections import Passage, normalize_ws
 
 # CAPMAP:G1:start
@@ -136,6 +136,7 @@ def verify_candidates(
     resolve: Resolver,
     suppressed: set[tuple[str, str]] | None = None,
     seen: set[tuple[str, str, str]] | None = None,
+    collisions: list[str] | None = None,
 ) -> tuple[list[Finding], list[Drop]]:
     """suppressed: {(norm exposed name or cik, target_role)} from 'wrong' corrections (newest wins upstream).
     seen: dedupe keys across rounds, updated in place."""
@@ -185,7 +186,8 @@ def verify_candidates(
         else:
             # Someone else's filing: the exposed company is the filer (EDGAR metadata, not the model),
             # and the quote must name the target.
-            if not _mentions(qc, target_names):
+            # Mentions of other registrants that share the name (Owens Corning) do not count.
+            if not _mentions(mask_collisions(qc, collisions or []), target_names):
                 drop(c, "quote_does_not_name_target")
                 continue
             names_target = norm_name(c.counterparty_name) in {norm_name(n) for n in target_names} or _mentions(

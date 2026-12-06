@@ -21,7 +21,7 @@ from scout.agent.deps import Deps
 from scout.agent.planning import code_triggers, primary_trigger
 from scout.agent.research import build_research_graph, check_query
 from scout.agent.schemas import Judge, Plan, Revision, SubQuestion
-from scout.edgar.companies import ALIASES, Company, norm_name
+from scout.edgar.companies import ALIASES, Company, collision_patterns, norm_name
 from scout.guardrails import events
 from scout.guardrails.budget import BudgetGuard
 from scout.llm.nim import LlmError
@@ -47,6 +47,8 @@ class RunState(TypedDict, total=False):
     triggers: list[dict[str, Any]]
     budget_exceeded: bool
     suppressed: list[list[str]]
+    collisions: list[str]
+    collision_ciks: list[str]
     memory: dict[str, Any]
     token_cap: int
     publish_gate: bool
@@ -61,16 +63,15 @@ class RunState(TypedDict, total=False):
 
 
 def name_variants(c: Company) -> list[str]:
-    """How filings refer to a company: cleaned SEC title, its first two words, the ticker if it is
-    distinctive, and known short names from the alias table."""
+    """How filings refer to a company: cleaned SEC title, its first two words, and known short names from
+    the alias table. Not the ticker: filings rarely use it, and short tickers match unrelated text
+    (a live Corning run searched "GLW" and got 4 unrelated hits)."""
     base = norm_name(c.title).title()
     out = [base]
     words = base.split()
     if len(words) >= 3:
         out.append(" ".join(words[:2]))
     out += [k.upper() if len(k) <= 5 else k.title() for k, t in ALIASES.items() if t == c.ticker]
-    if len(c.ticker) >= 3:
-        out.append(c.ticker)
     seen: set[str] = set()
     return [n for n in out if not (n.lower() in seen or seen.add(n.lower()))]  # type: ignore[func-returns-value]
 
@@ -98,8 +99,12 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
 
     async def intake(state: RunState) -> dict[str, Any]:
         target = Company.model_validate(state["target"])
+        names = name_variants(target)
+        clash = deps.companies.collisions(target, names)
         return {
-            "target_names": name_variants(target),
+            "target_names": names,
+            "collisions": collision_patterns(clash),
+            "collision_ciks": [c.cik for c in clash],
             "tokens": 0,
             "errors": [],
             "research": [],
@@ -200,6 +205,8 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
                     "max_rounds": max_rounds,
                     "max_tokens": state.get("token_cap") or budget.max_tokens,
                     "suppressed": state.get("suppressed", []),
+                    "collisions": state.get("collisions", []),
+                    "collision_ciks": state.get("collision_ciks", []),
                     "round": 1,
                     "query": sq["queries"][0],
                     "seen_keys": seen_keys,
@@ -311,7 +318,8 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
         # Code clamps the revision: caps, fresh ids, only queries that pass check_query and were not tried.
         room = max(0, s.max_subquestions - sum(1 for sq in before if sq["id"] not in state.get("done_sq", [])))
         new_sqs: list[dict[str, Any]] = []
-        for i, sq in enumerate(res.value.sub_questions[: max(1, room)]):
+        # At most 2 new sub-questions per revision: a live Corning run grew to 12 sub-questions and 121k tokens.
+        for i, sq in enumerate(res.value.sub_questions[: max(1, min(room, 2))]):
             qs = [q for q in (check_query(x, tried) for x in sq.queries) if q]
             if qs:
                 new_sqs.append(sq.model_copy(update={"id": f"r{rev_no}s{i + 1}", "queries": qs}).model_dump())

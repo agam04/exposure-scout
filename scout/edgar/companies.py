@@ -69,6 +69,18 @@ class CompanyIndex:
             return next(iter(cands.values()))
         return None
 
+    def collisions(self, target: Company, names: list[str]) -> list[Company]:
+        """Other SEC registrants whose names contain one of the target's names as whole words, e.g.
+        Owens Corning for Corning. Their mentions must not count as mentions of the target."""
+        keys = [norm_name(n) for n in names if len(norm_name(n)) >= 3]
+        out: dict[str, Company] = {}
+        for k, cs in self.by_name.items():
+            if any(re.search(r"(^| )" + re.escape(n) + r"( |$)", k) for n in keys):
+                for c in cs:
+                    if c.cik != target.cik:
+                        out[c.cik] = c
+        return list(out.values())
+
     def candidates(self, query: str, limit: int = 5) -> list[Company]:
         """For the UI picker when resolve() fails: names that start with the query."""
         key = norm_name(query)
@@ -90,3 +102,21 @@ async def company_index(client: SecClient) -> CompanyIndex:
     idx = CompanyIndex(list(resp.json().values()))
     _cache = (time.monotonic(), idx)
     return idx
+
+
+def collision_patterns(companies: list[Company]) -> list[str]:
+    """Regex sources that match the colliding companies' names in running text."""
+    pats = []
+    for c in companies:
+        words = norm_name(c.title).split()
+        if len(words) >= 2:
+            pats.append(r"\W+".join(re.escape(w) for w in words))
+            if len(words) >= 3:
+                pats.append(r"\W+".join(re.escape(w) for w in words[:2]))
+    return pats
+
+
+def mask_collisions(text: str, patterns: list[str]) -> str:
+    for p in patterns:
+        text = re.sub(r"(?<![A-Za-z0-9])" + p + r"(?![A-Za-z0-9])", " ", text, flags=re.I)
+    return text

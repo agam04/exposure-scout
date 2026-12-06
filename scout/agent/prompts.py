@@ -16,6 +16,12 @@ Write short queries: company names and their variants in quotes, optionally with
 (e.g. "TSMC" foundry, "Taiwan Semiconductor" wafers). No boolean logic beyond quotes.
 Split the question into 1 to 4 sub-questions, one per relationship the target could have with US
 filers: supplier, customer, competitor or partner. Only include relationships the question cares about.
+relationship_type is what the TARGET is to the companies you are looking for:
+  "Who relies on Corning as a supplier?" -> supplier (Corning supplies them)
+  "Who sells to TSMC?" -> customer (TSMC buys from them)
+  "Who competes with Corning?" -> competitor
+Prefer the company's full name in quotes and product names ("Corning Incorporated", "Gorilla Glass")
+over generic words like supplier or competitor, which match thousands of unrelated filings.
 {DATA_RULE}
 Reply with JSON only."""
 

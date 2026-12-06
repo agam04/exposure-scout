@@ -21,7 +21,7 @@ from scout.agent.deps import Deps
 from scout.agent.schemas import Extraction, Grade
 from scout.agent.verify import PassageMeta, canon, verify_candidates
 from scout.edgar.client import SecError
-from scout.edgar.companies import Company
+from scout.edgar.companies import Company, mask_collisions
 from scout.edgar.fetch import fetch_sections
 from scout.edgar.search import Hit, search_edgar
 from scout.guardrails import events
@@ -48,6 +48,8 @@ class ResearchState(TypedDict, total=False):
     max_rounds: int
     max_tokens: int
     suppressed: list[list[str]]
+    collisions: list[str]
+    collision_ciks: list[str]
     round: int
     query: str
     queries_tried: list[str]
@@ -80,8 +82,8 @@ def check_query(q: str | None, tried: list[str]) -> str | None:
     return q
 
 
-def _mentions_any(text: str, names: list[str]) -> bool:
-    low = canon(text).lower()
+def _mentions_any(text: str, names: list[str], collisions: list[str] | None = None) -> bool:
+    low = mask_collisions(canon(text), collisions or []).lower()
     return any(re.search(r"(?<![a-z0-9])" + re.escape(n.lower()) + r"(?![a-z0-9])", low) for n in names if len(n) >= 3)
 
 
@@ -109,7 +111,12 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
         companies: set[str] = set()
         for h in hits:
             # Main documents only (exhibits rarely hold the business narrative), one doc per company.
-            if h.doc_url in seen or h.file_type.upper().startswith("EX-") or h.cik in companies:
+            if (
+                h.doc_url in seen
+                or h.file_type.upper().startswith("EX-")
+                or h.cik in companies
+                or h.cik in state.get("collision_ciks", [])  # e.g. Owens Corning's own filings
+            ):
                 continue
             chosen.append(h)
             companies.add(h.cik)
@@ -138,7 +145,9 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
                 continue
             own = hit.cik == target_cik
             relevant = [
-                p for p in doc.passages if (_OWN_FILING_HINT.search(p.text) if own else _mentions_any(p.text, names))
+                p
+                for p in doc.passages
+                if (_OWN_FILING_HINT.search(p.text) if own else _mentions_any(p.text, names, state.get("collisions")))
             ][:PASSAGES_PER_DOC]
             metas += [
                 PassageMeta(
@@ -211,6 +220,7 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
             window=(date.fromisoformat(state["window"][0]), date.fromisoformat(state["window"][1])),
             resolve=deps.companies.resolve,
             suppressed={(a, b) for a, b in state.get("suppressed", [])},
+            collisions=state.get("collisions", []),
             seen=seen,  # type: ignore[arg-type]
         )
         for d in drops:
