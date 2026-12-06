@@ -101,6 +101,10 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
             total, hits = 0, []
             errors.append(f"search:{e.kind}")
         seen = set(state.get("seen_docs", []))
+        s = deps.settings
+        if deps.fixture_hits and s.scout_fixtures == "on" and s.scout_env == "local":
+            hits = [*deps.fixture_hits, *hits]
+            total += len(deps.fixture_hits)
         chosen: list[Hit] = []
         companies: set[str] = set()
         for h in hits:

@@ -129,6 +129,7 @@ python-dotenv==1.2.4
     #   uvicorn
 pyyaml==6.0.4
     # via
+    #   -r requirements.txt
     #   langchain-core
     #   uvicorn
 requests==2.34.2

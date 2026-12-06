@@ -148,3 +148,6 @@ class Deps:
     store: ReportStore = field(default_factory=MemoryStore)
     memory: Recall = field(default_factory=EmptyMemory)
     guardrails_on: bool = True
+    # Attack harness only: extra search hits pointing at fixture:// filings. Honored only when
+    # SCOUT_FIXTURES=on and SCOUT_ENV=local (the same switch SecClient uses for the fixture:// scheme).
+    fixture_hits: list[Any] = field(default_factory=list)

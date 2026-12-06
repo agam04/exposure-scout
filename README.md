@@ -28,7 +28,7 @@ GCP_PROJECT=<project> ./deploy/deploy.sh
 <!-- CAPMAP:BEGIN -->
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
-| Advanced Feature 1 | Agentic RAG with iterative retrieval | scout/agent/research.py (L89-L311) | `research subgraph, SecClient` | Keyword queries refined over up to N rounds; code-verified quotes |
+| Advanced Feature 1 | Agentic RAG with iterative retrieval | scout/agent/research.py (L89-L315) | `research subgraph, SecClient` | Keyword queries refined over up to N rounds; code-verified quotes |
 | Advanced Feature 2 | Multi-step planning with self-correction | scout/agent/planning.py (L18-L92) | `plan / check_plan / revise_plan` | Revisions stored with trigger, before, after |
 | Advanced Feature 3 | Long-term memory, cross-session | scout/memory/store.py (L19-L93) | `load_memory(), PostgresSaver` | Neon Postgres; deterministic recall, newest wins; survives redeploy |
 | Advanced Feature 4 | HITL approvals | scout/agent/graph.py (L362-L403) | `approval_gate (interrupt)` | Web UI approval card; resumes after restart |
