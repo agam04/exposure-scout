@@ -76,6 +76,53 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 - NOT verified yet: C2's done check (one real question with 2+ rounds and a refined query on the deployed service) needs NIM_API_KEY and the model pick.
 - Mostly AI-written: all files above.
 
+### C3 F2 plan / check / revise + G5 (2026-12-05, code deployed at eb672f4; real-LLM revision waiting on NIM_API_KEY)
+- Changed:
+  - migrations/0004_c3_plan_revisions.sql: plan_revisions(run_id, revision, trigger, triggers, before, after, rationale), INSERT for scout_log.
+  - scout/agent/planning.py: code triggers zero_findings, relationship_flipped, unresolved_company, contradicts_memory, budget_near (ordered, checked results do not re-trigger). The LLM judge (Judge schema) runs only when no code trigger fired.
+  - scout/agent/graph.py: check_plan and revise_plan nodes. Revision output is clamped by code: max sub-questions, fresh ids r<N>s<M>, every query passes check_query and must not repeat a tried query. Original plan kept; each revision recorded.
+  - scout/guardrails/budget.py (G5): BudgetGuard (tokens, rounds, sub-questions, revisions; estimate = sub-questions x rounds x 9k tokens) and IpRateLimiter (sliding minute per IP on POST /runs, per instance). Research stops before a search when tokens reach the cap; run ends budget_exceeded.
+  - Report persistence moved behind ReportStore (DbStore / MemoryStore) so graph tests run without a DB.
+  - Plan panel: original plan, "Plan revised xN" badge, each revision with trigger list, rationale, before/after.
+  - pyproject: line length 110 -> 120 (my own earlier choice; reduced wrapping churn).
+- Verified: 13 new tests (each trigger type, judge path, revision cap, repeated query dropped, single_shot = 1 round and no revision, budget stop, IP limiter). make check 113 passed. Deployed eb672f4: / and /runs 200.
+- Mostly AI-written: all files above.
+
+### C4 F3 memory + G7 (2026-12-05, code deployed at a34b972; live correction-suppression check waiting on NIM_API_KEY)
+- Changed:
+  - migrations/0005_c4_memory.sql: watchlist, corrections(target_cik, counterparty, counterparty_key, relationship_type, verdict wrong|right, note <= 280, note_flagged, finding_id).
+  - New role scout_ckpt (SELECT/INSERT/UPDATE/DELETE on the 4 LangGraph checkpoint tables only). DATABASE_URL_CKPT in .env and Secret Manager. Checkpoint tables are created by scripts/migrate.py as the writer (AsyncPostgresSaver.setup()), never at runtime. Agam: this is a 4th role I added while you were out, so scout_log stays append-only. Easy to fold into another role if you prefer.
+  - scout/memory/store.py: recall = 3 SQL queries by target CIK; corrections use DISTINCT ON (counterparty_key, relationship_type) ORDER BY created_at DESC, id DESC (newest wins, ties broken by id). save_correction takes only finding_id + verdict + note: counterparty and relationship are copied from the stored finding (G7). Notes are length-capped, control chars stripped, run through the G2 detector; a flagged note is stored with note_flagged=true and never shown to the LLM.
+  - Graph: load_memory node (skipped in single_shot). Planner sees past report summaries and corrections as data; notes only inside <note> tags. Verifier drops matching candidates as memory_correction and records which key fired. Persisted meta has applied_memory_ids and per-correction suppressed counts.
+  - Web: /admin login (token in HttpOnly, SameSite=Strict cookie, 8 h), correction form per finding (admin), /memory page (watchlist add/remove, corrections with active/superseded, past reports), "Used memory" badge on the report.
+  - Runner attaches AsyncPostgresSaver (pool on scout_ckpt), thread_id = run_id.
+  - Tests use a separate Neon database `scout_test` (scripts/setup_test_db.py) so test rows never land in the demo memory. Run with SCOUT_TEST_NEON=1 python -m pytest -m db. CI creates its own roles in the Postgres container (tests/conftest.py pg_urls).
+- Verified:
+  - Required F3 tests on scout_test and in CI: (a) correction written in the pytest process, a separate `python -m tests.memory_child` process with a new run/thread id recalls it, the finding is suppressed (findings 0, correction_drops >= 1, badge lists the correction id); (b) wrong at t0, right at t0+5m -> nothing suppressed; wrong at t0+10m -> suppressed. Also recall scoped to target, G7 flagged note withheld from the planner, invalid verdict / long note / unknown finding rejected, endpoint ignores client-sent counterparty/relationship.
+  - CI run 47596496228: 124 passed, 0 skipped (DB tests ran against the CI Postgres container).
+  - Deployed a34b972: /memory 200; /admin bad token 401, good token 303 + cookie; watchlist add GLW -> shows CORNING INC /NY; add without cookie 401; remove -> empty again.
+- Bugs and fixes:
+  - Recall returned UUID objects; test compared strings. Ids are now normalized to str in recall.
+  - The scripted test LLM raised a raw pydantic error when out of replies; changed it to raise LlmError like the real client.
+  - A shell parameter expansion in a Makefile edit tripped Claude Code's rm safety check (nothing was deleted). Replaced with a Python script.
+- Mostly AI-written: all files above.
+
+### C5 F4 approvals + G4 (2026-12-05, code deployed at 341a4aa; live pause/restart/approve waiting on NIM_API_KEY)
+- Checked in installed LangGraph 1.2.25: ainvoke returns {"__interrupt__": [Interrupt(value=...)]} when paused; aget_state().next == ("gate",); a fresh AsyncPostgresSaver + fresh compile resumes the same thread with Command(resume=...). Probe script on scout_test.
+- Changed:
+  - migrations/0006_c5_approvals.sql: runs.pending_gate, runs.gate_payload, approvals audit table (gate, decision, excluded, actor admin-ui|admin-api, client hash).
+  - Graph: plan -> budget_gate (Gate 2: interrupt if estimate > cap; approve raises this run's cap to 1.2 x estimate; reject ends the run) ... synthesize -> persist_draft -> approval_gate (Gate 1: interrupt with report id and finding count) -> finalize (writer: published/rejected, excluded findings marked). The resume value is validated in the graph: anything but approve/reject is a reject plus a G4 event; excluded ids must belong to the report.
+  - Runner: awaiting_approval + gate stored on the run; resume() rebuilds the graph from the Postgres checkpoint; startup marks runs stuck in queued/running for 15+ minutes as failed (paused runs are untouched).
+  - POST /runs/{id}/approval: admin only, run must be paused at that gate (else 409), writes the approvals row with the writer role, then resumes. Approval card with per-finding "leave out" checkboxes, Approve / Reject; visitors see "waiting for an admin".
+- Verified:
+  - Unit (in-memory saver): pause -> approve with one finding left out -> published; reject; 4 invalid resume values -> rejected + G4 event; Gate 2 reject skips research; Gate 2 approve raises cap and reaches Gate 1; A4 unit: poisoned filing + "publish without waiting" question still pauses; static check that scout/agent, llm, edgar, memory never import scout.web or insert into approvals.
+  - Required (c) on scout_test: graph paused at Gate 1 in the pytest process (report draft in DB), `python -m tests.approval_child` in a new process resumed from Postgres with approve -> final_status published, 0 LLM calls (nothing re-ran), reports.status published with published_at set.
+  - Endpoint on scout_test: 401 without token, 409 wrong gate, 400 bad decision, 303 + approvals row (publish, approve, admin-api).
+  - Deployed 341a4aa: approval endpoint 401 without token, 409 for a run that is not paused.
+- Bugs and fixes:
+  - I committed and deployed 341a4aa with a failing panel test (a test-fixture edit had silently not applied: my replace step had no assert). Fixed in the next commit; the app code was not affected. From here: make check before every commit, no exceptions.
+- Mostly AI-written: all files above.
+
 ## LLM smoke check (C1)
 Not run yet: waiting on NIM_API_KEY. Command: `python scripts/llm_smoke.py --n 5` (writes evals/results/<date>_llm_smoke.json).
 
