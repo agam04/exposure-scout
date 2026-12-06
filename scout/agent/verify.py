@@ -38,6 +38,27 @@ _ANON = re.compile(
 )
 
 
+# What the quote must say for each claimed role of the counterparty (as the filer describes it).
+RELATION_CUES: dict[str, re.Pattern[str]] = {
+    "supplier": re.compile(
+        r"suppl|foundr|manufactur|fabricat|wafer|purchas|sourc|vendor|depend|\brel(y|ies|iance|ied)\b|outsourc"
+        r"|produc|\bbuy|procure|capacity|license[ds]? from",
+        re.I,
+    ),
+    "customer": re.compile(
+        r"customer|client|revenue|\bsales\b|\bsell|\bsold\b|\bship|provid|\bserv(e|es|ed|ing)\b"
+        r"|purchases? (from|of) our|orders? from|accounted for|to power|deliver",
+        re.I,
+    ),
+    "competitor": re.compile(r"compet|rival", re.I),
+    "partner": re.compile(
+        r"partner|alliance|joint|collaborat|agreement|venture|cooperat|licens|co-develop|together|co-own"
+        r"|\bown(s|ing|ed)?\b[^.]{0,40}\d+\s?%|\d+\s?% (owned|stake|interest)|equity (stake|interest)",
+        re.I,
+    ),
+}
+
+
 def canon(text: str) -> str:
     return normalize_ws(text).translate(_CANON)
 
@@ -176,6 +197,13 @@ def verify_candidates(
             target_role = c.relationship_type  # counterparty (target) is <type> of the filer
             exposed_name = meta.filer_name
             undisclosed = False
+            role_of_other = c.relationship_type
+
+        # The quote must use language that fits the claimed relationship. This catches direction errors
+        # (a foundry agreement labeled "customer") that the substring check cannot see.
+        if not RELATION_CUES[role_of_other].search(qc):
+            drop(c, "relationship_not_in_quote")
+            continue
 
         if undisclosed:
             exposed_cik, status = None, "undisclosed"

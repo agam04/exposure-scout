@@ -175,3 +175,9 @@ def test_find_quote_rejects_short_and_handles_whitespace() -> None:
         find_quote("Our   results could\nbe harmed by many things.", GSI_TEXT)
         == "Our results could be harmed by many things."
     )
+
+
+def test_direction_error_dropped_by_relationship_cues() -> None:
+    # TSMC as GSI's "customer" with a quote that only describes buying from TSMC: the quote has no customer language.
+    kept, drops = run([cand(REAL, relationship_type="customer")], {"p1": meta("p1", GSI_TEXT)})
+    assert kept == [] and drops[0].reason == "relationship_not_in_quote"

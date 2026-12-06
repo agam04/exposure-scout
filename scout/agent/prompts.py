@@ -28,7 +28,13 @@ Rules:
 - company_name: the company whose filing it is (it speaks as "we"/"our").
 - counterparty_name: the other company exactly as named. If it is anonymous ("Customer A",
   "a third-party foundry"), copy that label and set undisclosed=true.
-- relationship_type: what the counterparty is to company_name.
+- relationship_type: what the counterparty is to company_name, as the sentence itself states it:
+    "We rely on TSMC to manufacture our wafers" -> supplier (TSMC supplies us)
+    "TSMC accounted for 15% of our revenue" / "we provide power to TSMC" -> customer (TSMC buys from us)
+    "Our primary competitor is TSMC" -> competitor
+    "a joint venture / strategic alliance with TSMC" -> partner
+  A foundry or manufacturing agreement makes the foundry a supplier, not a customer. Report one
+  relationship per sentence; if a sentence supports two, report the one it states most directly.
 - An empty list is a good answer when nothing relevant is stated.
 {DATA_RULE}
 Reply with JSON only."""
@@ -82,8 +88,13 @@ def extract_user(target_title: str, names: list[str], sq: dict[str, Any], blocks
     )
 
 
+def grade_user_alternatives(planned: list[str], tried: list[str]) -> str:
+    left = [q for q in planned if q.lower() not in {t.lower() for t in tried}]
+    return f"Planned alternative queries not tried yet (use one if it fits): {json.dumps(left)}\n" if left else ""
+
+
 def grade_user(sq: dict[str, Any], round_no: int, max_rounds: int, tried: list[str], summary: dict[str, Any]) -> str:
-    return (
+    return grade_user_alternatives(sq.get("queries", []), tried) + (
         f"Sub-question: is the target a {sq['relationship_type']} of US filers? "
         f"Hypothesis: {sq['hypothesis']}\n"
         f"Round {round_no} of at most {max_rounds}. Queries tried so far: {json.dumps(tried)}.\n"
