@@ -110,9 +110,7 @@ async def main() -> int:
                     "max_latency_ms": max(lat) if lat else None,
                     "mean_tokens_out": int(statistics.mean(int(c["tokens_out"]) for c in ok)) if ok else None,  # type: ignore[call-overload]
                     "candidates_total": ncand,
-                    "exact_quote_rate": round(sum(int(c["exact_quotes"]) for c in ok) / ncand, 3)
-                    if ncand
-                    else None,  # type: ignore[call-overload]
+                    "exact_quote_rate": round(sum(int(c["exact_quotes"]) for c in ok) / ncand, 3) if ncand else None,  # type: ignore[call-overload]
                     "errors": sorted({str(c.get("error")) for c in calls if not c["ok"]}),
                     "calls": calls,
                 }

@@ -56,10 +56,25 @@
 </section>
 
 <section class="panel" id="plan">
-  <h2>Plan <span class="hint">F2</span></h2>
-  {% if plan %}
-  <p class="muted">source: {{ plan_source }}</p>
-  <ul>{% for sq in plan %}<li><strong>{{ sq.id }}</strong> {{ sq.relationship_type }}: {{ sq.hypothesis }}<br><span class="muted">queries: {% for q in sq.queries %}<code>{{ q }}</code> {% endfor %}</span></li>{% endfor %}</ul>
+  <h2>Plan <span class="hint">F2: original plan, then each revision with its trigger</span>
+  {% if revisions %}<span class="badge">Plan revised ×{{ revisions | length }}</span>{% endif %}</h2>
+  {% set shown = original_plan or plan %}
+  {% if shown %}
+  <p class="muted">original plan · source: {{ plan_source }}</p>
+  <ul>{% for sq in shown %}<li><strong>{{ sq.id }}</strong> {{ sq.relationship_type }}: {{ sq.hypothesis }}<br><span class="muted">queries: {% for q in sq.queries %}<code>{{ q }}</code> {% endfor %}</span></li>{% endfor %}</ul>
+  {% for rv in revisions %}
+  <div class="revision">
+    <div class="marker">Plan revised · revision {{ rv.revision }} · trigger <strong>{{ rv.trigger }}</strong> · {{ rv.created_at | when }}</div>
+    <ul>{% for t in rv.triggers %}<li><span class="tag">{{ t.type }}</span>{% if t.sub_question_id %} {{ t.sub_question_id }}{% endif %}: {{ t.detail }}</li>{% endfor %}</ul>
+    <p>{{ rv.rationale }}</p>
+    <details><summary>before / after</summary>
+      <div class="ba">
+        <div><h4>Before</h4><ul>{% for sq in rv.before %}<li><strong>{{ sq.id }}</strong> {{ sq.relationship_type }} {% for q in sq.queries %}<code>{{ q }}</code> {% endfor %}</li>{% endfor %}</ul></div>
+        <div><h4>After</h4><ul>{% for sq in rv.after %}<li><strong>{{ sq.id }}</strong> {{ sq.relationship_type }} {% for q in sq.queries %}<code>{{ q }}</code> {% endfor %}</li>{% endfor %}</ul></div>
+      </div>
+    </details>
+  </div>
+  {% endfor %}
   {% else %}<p class="muted">The plan is saved when the run finishes.</p>{% endif %}
 </section>
 

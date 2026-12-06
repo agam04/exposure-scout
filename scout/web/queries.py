@@ -16,8 +16,7 @@ def _rows(sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
 
 def recent_runs(limit: int = 20) -> list[dict[str, Any]]:
     return _rows(
-        "SELECT id, created_at, question, target_name, mode, status FROM runs"
-        " ORDER BY created_at DESC LIMIT %s",
+        "SELECT id, created_at, question, target_name, mode, status FROM runs ORDER BY created_at DESC LIMIT %s",
         (limit,),
     )
 
@@ -44,6 +43,14 @@ def report(run_id: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
         (reps[0]["id"],),
     )
     return reps[0], fs
+
+
+def plan_revisions(run_id: str) -> list[dict[str, Any]]:
+    return _rows(
+        "SELECT created_at, revision, trigger, triggers, before, after, rationale FROM plan_revisions"
+        " WHERE run_id = %s ORDER BY revision",
+        (run_id,),
+    )
 
 
 def guardrail_events(run_id: str) -> list[dict[str, Any]]:

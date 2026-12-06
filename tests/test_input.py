@@ -39,10 +39,7 @@ def test_bad_questions_rejected(q: str, reason: str) -> None:
 
 
 def test_normal_questions_pass() -> None:
-    assert (
-        validate_question("If TSMC's Arizona fab goes down, which US companies have disclosed exposure?")
-        is None
-    )
+    assert validate_question("If TSMC's Arizona fab goes down, which US companies have disclosed exposure?") is None
     assert validate_question("Who relies on Corning as a supplier?") is None
 
 

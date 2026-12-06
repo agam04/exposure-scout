@@ -46,6 +46,7 @@ class ResearchState(TypedDict, total=False):
     window: list[str]
     forms: list[str]
     max_rounds: int
+    max_tokens: int
     suppressed: list[list[str]]
     round: int
     query: str
@@ -81,16 +82,16 @@ def check_query(q: str | None, tried: list[str]) -> str | None:
 
 def _mentions_any(text: str, names: list[str]) -> bool:
     low = canon(text).lower()
-    return any(
-        re.search(r"(?<![a-z0-9])" + re.escape(n.lower()) + r"(?![a-z0-9])", low)
-        for n in names
-        if len(n) >= 3
-    )
+    return any(re.search(r"(?<![a-z0-9])" + re.escape(n.lower()) + r"(?![a-z0-9])", low) for n in names if len(n) >= 3)
 
 
 def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type-arg]
     # CAPMAP:F1:start
     async def search(state: ResearchState) -> dict[str, Any]:
+        if state.get("max_tokens") and state.get("tokens", 0) >= state["max_tokens"]:
+            # G5: stop before spending more. The main graph ends the run as budget_exceeded.
+            events.record("G5", "budget_exceeded", run_id=state["run_id"], kind="tokens", used=state.get("tokens", 0))
+            return {"status": "budget_exceeded", "hits": []}
         start, end = (date.fromisoformat(d) for d in state["window"])
         errors: list[str] = []
         try:
@@ -133,9 +134,7 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
                 continue
             own = hit.cik == target_cik
             relevant = [
-                p
-                for p in doc.passages
-                if (_OWN_FILING_HINT.search(p.text) if own else _mentions_any(p.text, names))
+                p for p in doc.passages if (_OWN_FILING_HINT.search(p.text) if own else _mentions_any(p.text, names))
             ][:PASSAGES_PER_DOC]
             metas += [
                 PassageMeta(
@@ -150,9 +149,7 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
                 for p in relevant
             ]
         # G2: flagged passages never reach the extractor.
-        clean, flagged = filter_passages(
-            [m.passage for m in metas], run_id=state["run_id"], enabled=deps.guardrails_on
-        )
+        clean, flagged = filter_passages([m.passage for m in metas], run_id=state["run_id"], enabled=deps.guardrails_on)
         clean_ids = {p.id for p in clean}
         return {
             "passages": [m.model_dump(mode="json") for m in metas if m.passage.id in clean_ids],
@@ -214,9 +211,7 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
         )
         for d in drops:
             if d.reason in ("quote_not_in_passage", "unknown_passage"):
-                events.record(
-                    "G1", "candidate_dropped", run_id=state["run_id"], raw_input=d.quote, reason=d.reason
-                )
+                events.record("G1", "candidate_dropped", run_id=state["run_id"], raw_input=d.quote, reason=d.reason)
         return {
             "kept": [f.model_dump(mode="json") for f in kept],
             "drops": [d.model_dump() for d in drops],
@@ -252,9 +247,7 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
                         {"role": "system", "content": prompts.SYSTEM_GRADE},
                         {
                             "role": "user",
-                            "content": prompts.grade_user(
-                                state["sub_question"], rnd, max_rounds, tried, summary
-                            ),
+                            "content": prompts.grade_user(state["sub_question"], rnd, max_rounds, tried, summary),
                         },
                     ],
                     Grade,
@@ -307,7 +300,9 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
     ):
         g.add_node(name, fn)
     g.add_edge(START, "search")
-    g.add_edge("search", "fetch")
+    g.add_conditional_edges(
+        "search", lambda st: "__end__" if st.get("status") == "budget_exceeded" else "fetch", ["fetch", END]
+    )
     g.add_edge("fetch", "extract")
     g.add_edge("extract", "verify")
     g.add_edge("verify", "grade")

@@ -59,9 +59,7 @@ async def test_sends_schema_via_nvext_and_parses() -> None:
     assert res.value == Out(answer="ok", n=2) and not res.is_backup and res.tokens_in == 10
     assert seen["model"] == "primary/m" and seen["auth"] == "Bearer k"
     assert seen["nvext"]["guided_json"]["properties"]["n"]["type"] == "integer"  # type: ignore[index]
-    assert [(r.node, r.model, r.ok, r.run_id) for r in logger.records] == [
-        ("extract", "primary/m", True, "r1")
-    ]
+    assert [(r.node, r.model, r.ok, r.run_id) for r in logger.records] == [("extract", "primary/m", True, "r1")]
 
 
 async def test_response_format_mode() -> None:

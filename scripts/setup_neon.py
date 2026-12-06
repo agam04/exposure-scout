@@ -66,9 +66,7 @@ def main() -> int:
                 continue
             pw = secrets.token_urlsafe(24)
             verb = "ALTER" if exists else "CREATE"
-            c.execute(
-                sql.SQL(verb + " ROLE {} LOGIN PASSWORD {}").format(sql.Identifier(role), sql.Literal(pw))
-            )
+            c.execute(sql.SQL(verb + " ROLE {} LOGIN PASSWORD {}").format(sql.Identifier(role), sql.Literal(pw)))
             set_env(key, url_for(owner, role, pw, DB))
             print(f"{verb.lower()}d role {role}, wrote {key} to .env")
 

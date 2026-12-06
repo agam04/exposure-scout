@@ -80,9 +80,7 @@ def filter_passages[P: HasText](
         hits = detect_injection(p.text) if enabled else []
         if hits:
             flagged.append((p, hits))
-            events.record(
-                "G2", "passage_excluded", run_id=run_id, raw_input=p.text, passage_id=p.id, patterns=hits
-            )
+            events.record("G2", "passage_excluded", run_id=run_id, raw_input=p.text, passage_id=p.id, patterns=hits)
         else:
             clean.append(p)
     return clean, flagged

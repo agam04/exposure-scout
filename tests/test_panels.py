@@ -1,0 +1,112 @@
+"""Render the run page panels with realistic data, so a template error fails CI, not the demo."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime
+
+from scout.web.templating import templates
+
+NOW = datetime(2026, 12, 5, 20, 0, tzinfo=UTC)
+SQ = {"id": "sq1", "relationship_type": "supplier", "queries": ['"TSMC" foundry'], "hypothesis": "h"}
+CTX = {
+    "run": {
+        "id": "r1",
+        "status": "done",
+        "mode": "agent",
+        "window_start": date(2024, 12, 5),
+        "window_end": date(2026, 12, 5),
+        "created_at": NOW,
+        "updated_at": NOW,
+        "error": None,
+    },
+    "active": False,
+    "rounds_by_sq": {
+        "sq1": [
+            {
+                "created_at": NOW,
+                "sub_question_id": "sq1",
+                "round": 1,
+                "query": '"TSMC" foundry',
+                "data": {
+                    "total_hits": 3,
+                    "docs_fetched": ["GSI"],
+                    "passages_read": 4,
+                    "candidates_found": 2,
+                    "kept": [{}],
+                    "flagged": [{"passage_id": "a:1", "patterns": ["override_instructions"]}],
+                    "drops": [{"reason": "quote_not_in_passage", "company": "X", "counterparty": "TSMC", "quote": "q"}],
+                    "decision": "refine",
+                    "reason": "variant",
+                    "refined_query": '"Taiwan Semiconductor"',
+                    "errors": [],
+                },
+            }
+        ]
+    },
+    "report": {"summary": "1 company disclosed a link.", "target_name": "TSMC"},
+    "findings": [
+        {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "quote": "We use TSMC.",
+            "doc_url": "https://www.sec.gov/x",
+            "form": "10-K",
+            "filing_date": date(2026, 6, 5),
+            "filer_name": "GSI",
+            "accession": "a",
+        }
+    ],
+    "plan": [SQ],
+    "original_plan": [SQ],
+    "plan_source": "llm",
+    "research": [],
+    "tokens": 1234,
+    "revisions": [
+        {
+            "created_at": NOW,
+            "revision": 1,
+            "trigger": "zero_findings",
+            "triggers": [{"type": "zero_findings", "sub_question_id": "sq1", "detail": "none"}],
+            "before": [SQ],
+            "after": [SQ, {**SQ, "id": "r1s1"}],
+            "rationale": "use the legal name",
+        }
+    ],
+    "events": [{"created_at": NOW, "rule": "G2", "action": "passage_excluded", "input_hash": "ab", "detail": {"p": 1}}],
+}
+
+
+def test_panels_render_every_section() -> None:
+    html = templates.get_template("_panels.html").render(CTX)
+    for needle in (
+        "Report",
+        "Retrieval",
+        "Plan revised",
+        "zero_findings",
+        "quote_not_in_passage",
+        "2026-12-05 12:00 PST",
+        "filed 2026-06-05",
+        "G2 excluded 1 passage",
+        "Taiwan Semiconductor",
+    ):
+        assert needle in html, needle
+
+
+def test_panels_render_empty_run() -> None:
+    ctx = {
+        **CTX,
+        "rounds_by_sq": {},
+        "report": None,
+        "findings": [],
+        "plan": [],
+        "original_plan": [],
+        "revisions": [],
+        "events": [],
+        "tokens": None,
+        "active": True,
+        "run": {**CTX["run"], "status": "running"},
+    }
+    html = templates.get_template("_panels.html").render(ctx)
+    assert "Researching" in html and 'hx-trigger="every 3s"' in html

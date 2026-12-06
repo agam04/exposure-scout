@@ -18,9 +18,7 @@ pytestmark = pytest.mark.anyio
 S = Settings(sec_user_agent="t t@example.com", scout_env="test", _env_file=None)  # type: ignore[call-arg]
 TSMC = {"cik": "0001046179", "ticker": "TSM", "title": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD"}
 NAMES = ["TSMC", "Taiwan Semiconductor"]
-GSI_QUOTE = (
-    "We purchase all of our wafers from Taiwan Semiconductor Manufacturing Company under purchase orders."
-)
+GSI_QUOTE = "We purchase all of our wafers from Taiwan Semiconductor Manufacturing Company under purchase orders."
 GSI_DOC = f"""<html><body><p>Item 1. Business</p><p>{"Filler text about memory products. " * 30}</p>
 <p>{GSI_QUOTE}</p><p>Item 1A. Risk Factors</p><p>{"Risk text. " * 60}</p>
 <p>Item 2. Properties</p><p>{"x " * 50}</p></body></html>"""
@@ -113,9 +111,7 @@ async def test_refines_after_empty_round_then_finds_verified_evidence() -> None:
 
 
 async def test_round_limit_is_enforced_by_code() -> None:
-    always_refine = [
-        {"decision": "refine", "reason": "try again", "refined_query": f'"TSMC" v{i}'} for i in range(10)
-    ]
+    always_refine = [{"decision": "refine", "reason": "try again", "refined_query": f'"TSMC" v{i}'} for i in range(10)]
     llm = ScriptedLLM({"grade": always_refine})
     out = await build_research_graph(deps(llm)).ainvoke(state('"TSMC"', max_rounds=3))
     assert len(out["rounds"]) == 3

@@ -47,9 +47,7 @@ class CompanyIndex:
         self.by_name: dict[str, list[Company]] = {}
         self.by_cik: dict[str, Company] = {}
         for r in rows:
-            c = Company(
-                cik=str(r["cik_str"]).zfill(10), ticker=str(r["ticker"]).upper(), title=str(r["title"])
-            )
+            c = Company(cik=str(r["cik_str"]).zfill(10), ticker=str(r["ticker"]).upper(), title=str(r["title"]))
             self.by_ticker.setdefault(c.ticker, c)
             self.by_cik.setdefault(c.cik, c)
             self.by_name.setdefault(norm_name(c.title), []).append(c)

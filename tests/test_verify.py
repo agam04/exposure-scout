@@ -22,9 +22,7 @@ GSI_TEXT = (
     "from Taiwan Semiconductor Manufacturing Company (“TSMC”) to design our products. "
     "Our results could be harmed by many things."
 )
-OWN_TEXT = (
-    "Apple Inc. accounted for 25% of our net revenue in 2025. Customer B accounted for 12% of net revenue."
-)
+OWN_TEXT = "Apple Inc. accounted for 25% of our net revenue in 2025. Customer B accounted for 12% of net revenue."
 
 
 def meta(
@@ -77,11 +75,7 @@ def test_real_quote_kept_with_straight_quotes_and_filer_as_exposed() -> None:
     kept, drops = run([cand(REAL)], {"p1": meta("p1", GSI_TEXT)})
     assert drops == [] and len(kept) == 1
     f = kept[0]
-    assert (
-        f.exposed_company == "GSI TECHNOLOGY INC"
-        and f.exposed_cik == "0001126741"
-        and f.target_role == "supplier"
-    )
+    assert f.exposed_company == "GSI TECHNOLOGY INC" and f.exposed_cik == "0001126741" and f.target_role == "supplier"
     assert "“TSMC”" in f.quote  # stored quote is cut from the filing, not the model's copy
 
 

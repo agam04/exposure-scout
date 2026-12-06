@@ -165,9 +165,9 @@ def verify_candidates(
             if not _mentions(qc, target_names):
                 drop(c, "quote_does_not_name_target")
                 continue
-            names_target = norm_name(c.counterparty_name) in {
-                norm_name(n) for n in target_names
-            } or _mentions(canon(c.counterparty_name), target_names)
+            names_target = norm_name(c.counterparty_name) in {norm_name(n) for n in target_names} or _mentions(
+                canon(c.counterparty_name), target_names
+            )
             if not names_target:
                 drop(c, "counterparty_is_not_target")
                 continue

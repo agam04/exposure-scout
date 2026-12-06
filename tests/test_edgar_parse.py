@@ -39,10 +39,7 @@ def test_display_name_parsing() -> None:
 def test_parse_hits_dedupes_and_builds_doc_url() -> None:
     total, hits = parse_hits(json.loads((FIX / "efts_sample.json").read_text()))
     assert total == 3 and len(hits) == 3
-    assert (
-        hits[0].doc_url
-        == "https://www.sec.gov/Archives/edgar/data/319201/000031920125000024/klac-20250630.htm"
-    )
+    assert hits[0].doc_url == "https://www.sec.gov/Archives/edgar/data/319201/000031920125000024/klac-20250630.htm"
     assert hits[0].filing_date == date(2025, 8, 8) and hits[0].cik == "0000319201"
 
 

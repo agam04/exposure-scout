@@ -18,9 +18,7 @@ def input_hash(value: str) -> str:
 
 
 class EventSink(Protocol):
-    def record(
-        self, rule: str, action: str, *, run_id: str | None, raw_input: str, detail: dict[str, Any]
-    ) -> None: ...
+    def record(self, rule: str, action: str, *, run_id: str | None, raw_input: str, detail: dict[str, Any]) -> None: ...
 
 
 class LogOnlySink:
@@ -29,18 +27,14 @@ class LogOnlySink:
     def __init__(self) -> None:
         self.events: list[dict[str, Any]] = []
 
-    def record(
-        self, rule: str, action: str, *, run_id: str | None, raw_input: str, detail: dict[str, Any]
-    ) -> None:
+    def record(self, rule: str, action: str, *, run_id: str | None, raw_input: str, detail: dict[str, Any]) -> None:
         ev = {"rule": rule, "action": action, "run_id": run_id, "input_hash": input_hash(raw_input), **detail}
         self.events.append(ev)
         log.warning("guardrail %s %s", rule, action, extra={"guardrail": ev})
 
 
 class DbSink(LogOnlySink):
-    def record(
-        self, rule: str, action: str, *, run_id: str | None, raw_input: str, detail: dict[str, Any]
-    ) -> None:
+    def record(self, rule: str, action: str, *, run_id: str | None, raw_input: str, detail: dict[str, Any]) -> None:
         super().record(rule, action, run_id=run_id, raw_input=raw_input, detail=detail)
         try:
             with db.connect("log") as conn:

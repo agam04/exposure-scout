@@ -19,20 +19,14 @@ class Candidate(BaseModel):
         "in the passage. For anonymous parties like 'Customer A', copy that label.",
     )
     relationship_type: Relationship = Field(
-        description=(
-            "What the counterparty is to the exposed company: supplier, customer, competitor or partner."
-        )
+        description=("What the counterparty is to the exposed company: supplier, customer, competitor or partner.")
     )
     quote: str = Field(
         min_length=20,
         max_length=1200,
-        description=(
-            "One or two sentences copied character for character from the passage. No edits, no ellipses."
-        ),
+        description=("One or two sentences copied character for character from the passage. No edits, no ellipses."),
     )
-    passage_id: str = Field(
-        max_length=80, description="The id attribute of the passage the quote comes from."
-    )
+    passage_id: str = Field(max_length=80, description="The id attribute of the passage the quote comes from.")
     undisclosed: bool = Field(
         default=False, description="True when the counterparty is not named (e.g. 'Customer A', 'a foundry')."
     )
@@ -65,3 +59,15 @@ class SubQuestion(BaseModel):
 
 class Plan(BaseModel):
     sub_questions: list[SubQuestion] = Field(min_length=1, max_length=6)
+
+
+class Judge(BaseModel):
+    revise: bool = Field(description="True if the remaining plan should change given the evidence so far.")
+    reason: str = Field(max_length=400)
+
+
+class Revision(BaseModel):
+    rationale: str = Field(max_length=600, description="Why the plan changes, tied to the trigger.")
+    sub_questions: list[SubQuestion] = Field(
+        min_length=1, max_length=4, description="The sub-questions to research next (new or rewritten)."
+    )

@@ -164,9 +164,7 @@ class NimClient:
             raise LlmError("no_model", "-", msg=f"no model configured for node {node}")
         return m
 
-    def _body(
-        self, model: str, messages: list[dict[str, str]], schema: type[BaseModel], mode: Mode
-    ) -> dict[str, Any]:
+    def _body(self, model: str, messages: list[dict[str, str]], schema: type[BaseModel], mode: Mode) -> dict[str, Any]:
         js = schema.model_json_schema()
         body: dict[str, Any] = {
             "model": model,
@@ -282,9 +280,7 @@ class NimClient:
             node, model, self._body(model, messages, schema, mode), run_id, is_backup
         )
         try:
-            return Result(
-                schema.model_validate(extract_json(content)), model, is_backup, tin, tout, ms, False
-            )
+            return Result(schema.model_validate(extract_json(content)), model, is_backup, tin, tout, ms, False)
         except (ValueError, ValidationError) as first:
             err = str(first)[:800]
         repair = [

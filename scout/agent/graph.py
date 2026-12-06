@@ -1,21 +1,24 @@
-"""Main agent graph (C2 scope): intake -> plan -> research -> synthesize -> persist.
-C3 adds check_plan / revise_plan, C4 load_memory, C5 approval_gate."""
+"""Main agent graph:
+
+    intake -> plan -> research -> check_plan -> (revise_plan -> research)* -> synthesize -> persist
+
+C4 adds load_memory, C5 the approval gate."""
 
 from __future__ import annotations
 
-import json
 import logging
 from typing import Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
-from scout import db
 from scout.agent import prompts
 from scout.agent.deps import Deps
+from scout.agent.planning import code_triggers, primary_trigger
 from scout.agent.research import build_research_graph, check_query
-from scout.agent.schemas import Plan, SubQuestion
+from scout.agent.schemas import Judge, Plan, Revision, SubQuestion
 from scout.edgar.companies import ALIASES, Company, norm_name
+from scout.guardrails.budget import BudgetGuard
 from scout.llm.nim import LlmError
 
 log = logging.getLogger("scout.agent")
@@ -32,7 +35,13 @@ class RunState(TypedDict, total=False):
     mode: Mode
     plan: dict[str, Any]
     plan_source: str
+    original_plan: dict[str, Any]
+    done_sq: list[str]
     research: list[dict[str, Any]]
+    revisions: int
+    triggers: list[dict[str, Any]]
+    budget_exceeded: bool
+    suppressed: list[list[str]]
     findings: list[dict[str, Any]]
     seen_keys: list[list[str]]
     tokens: int
@@ -75,6 +84,7 @@ def fallback_plan(names: list[str]) -> Plan:
 def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph:  # type: ignore[type-arg]
     research = build_research_graph(deps)
     s = deps.settings
+    budget = BudgetGuard.from_settings(s)
 
     async def intake(state: RunState) -> dict[str, Any]:
         target = Company.model_validate(state["target"])
@@ -89,7 +99,8 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
     async def plan(state: RunState) -> dict[str, Any]:
         names = state["target_names"]
         if state.get("mode") == "single_shot":
-            return {"plan": fallback_plan(names).model_dump(), "plan_source": "single_shot"}
+            p0 = fallback_plan(names).model_dump()
+            return {"plan": p0, "original_plan": p0, "plan_source": "single_shot"}
         try:
             res = await deps.llm.structured(
                 "plan",
@@ -110,8 +121,10 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             )
         except LlmError as e:
             log.warning("planner failed, using fallback plan", extra={"kind": e.kind})
+            p0 = fallback_plan(names).model_dump()
             return {
-                "plan": fallback_plan(names).model_dump(),
+                "plan": p0,
+                "original_plan": p0,
                 "plan_source": f"fallback ({e.kind})",
                 "errors": [*state.get("errors", []), f"plan:{e.kind}"],
             }
@@ -123,20 +136,27 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             if qs:
                 sqs.append(sq.model_copy(update={"id": f"sq{i + 1}", "queries": qs}))
         if not sqs:
-            return {"plan": fallback_plan(names).model_dump(), "plan_source": "fallback (no valid queries)"}
+            p0 = fallback_plan(names).model_dump()
+            return {"plan": p0, "original_plan": p0, "plan_source": "fallback (no valid queries)"}
+        p1 = Plan(sub_questions=sqs).model_dump()
         return {
-            "plan": Plan(sub_questions=sqs).model_dump(),
+            "plan": p1,
+            "original_plan": p1,
             "plan_source": "llm",
             "tokens": state.get("tokens", 0) + res.tokens_in + res.tokens_out,
         }
 
     async def run_research(state: RunState) -> dict[str, Any]:
-        results: list[dict[str, Any]] = []
+        results: list[dict[str, Any]] = list(state.get("research", []))
         findings: list[dict[str, Any]] = list(state.get("findings", []))
         seen_keys = list(state.get("seen_keys", []))
+        done = list(state.get("done_sq", []))
         tokens = state.get("tokens", 0)
+        over = state.get("budget_exceeded", False)
         max_rounds = 1 if state.get("mode") == "single_shot" else s.max_rounds
         for sq in state["plan"]["sub_questions"]:
+            if sq["id"] in done or over:
+                continue
             out = await research.ainvoke(
                 {
                     "run_id": state["run_id"],
@@ -146,6 +166,8 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
                     "window": state["window"],
                     "forms": state["forms"],
                     "max_rounds": max_rounds,
+                    "max_tokens": budget.max_tokens,
+                    "suppressed": state.get("suppressed", []),
                     "round": 1,
                     "query": sq["queries"][0],
                     "seen_keys": seen_keys,
@@ -156,6 +178,9 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             seen_keys = out.get("seen_keys", seen_keys)
             new = out.get("findings", [])
             findings += new
+            done.append(sq["id"])
+            drops = [d for r in out.get("rounds", []) for d in r.get("drops", [])]
+            over = out.get("status") == "budget_exceeded" or budget.tokens_exceeded(tokens, run_id=state["run_id"])
             results.append(
                 {
                     "sub_question": sq,
@@ -163,9 +188,105 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
                     "rounds": len(out.get("rounds", [])),
                     "queries": out.get("queries_tried", []),
                     "findings": len(new),
+                    "roles": [f["target_role"] for f in new],
+                    "companies": sorted({f["exposed_company"] for f in new}),
+                    "unresolved": sum(1 for f in new if f["exposed_status"] == "unresolved"),
+                    "correction_drops": sum(1 for d in drops if d["reason"] == "memory_correction"),
+                    "checked": False,
                 }
             )
-        return {"research": results, "findings": findings, "seen_keys": seen_keys, "tokens": tokens}
+        return {
+            "research": results,
+            "findings": findings,
+            "seen_keys": seen_keys,
+            "tokens": tokens,
+            "done_sq": done,
+            "budget_exceeded": over,
+        }
+
+    async def check_plan(state: RunState) -> dict[str, Any]:
+        """Code checks first. The LLM judge only runs when no code trigger fired."""
+        if state.get("mode") == "single_shot" or state.get("budget_exceeded"):
+            return {"triggers": []}
+        if not budget.can_revise(state.get("revisions", 0), run_id=state["run_id"]):
+            return {"triggers": [], "research": [{**r, "checked": True} for r in state.get("research", [])]}
+        plan = state["plan"]["sub_questions"]
+        pending = sum(1 for sq in plan if sq["id"] not in state.get("done_sq", []))
+        triggers = code_triggers(
+            plan, state.get("research", []), tokens=state.get("tokens", 0), budget=budget, pending=pending
+        )
+        tokens = state.get("tokens", 0)
+        if not triggers:
+            try:
+                res = await deps.llm.structured(
+                    "judge",
+                    [
+                        {"role": "system", "content": prompts.SYSTEM_JUDGE},
+                        {
+                            "role": "user",
+                            "content": prompts.judge_user(state["question"], plan, _brief(state.get("research", []))),
+                        },
+                    ],
+                    Judge,
+                    run_id=state["run_id"],
+                )
+                tokens += res.tokens_in + res.tokens_out
+                if res.value.revise:
+                    triggers = [{"type": "judge", "sub_question_id": None, "detail": res.value.reason}]
+            except LlmError as e:
+                log.warning("judge failed", extra={"kind": e.kind})
+        return {
+            "triggers": triggers,
+            "tokens": tokens,
+            "research": [{**r, "checked": True} for r in state.get("research", [])],
+        }
+
+    def after_check(state: RunState) -> Literal["revise_plan", "synthesize"]:
+        return "revise_plan" if state.get("triggers") else "synthesize"
+
+    async def revise_plan(state: RunState) -> dict[str, Any]:
+        before = state["plan"]["sub_questions"]
+        rev_no = state.get("revisions", 0) + 1
+        tried = sorted({q for r in state.get("research", []) for q in r.get("queries", [])})
+        triggers = state.get("triggers", [])
+        try:
+            res = await deps.llm.structured(
+                "revise",
+                [
+                    {"role": "system", "content": prompts.SYSTEM_REVISE},
+                    {
+                        "role": "user",
+                        "content": prompts.revise_user(
+                            state["question"], before, triggers, tried, _brief(state.get("research", []))
+                        ),
+                    },
+                ],
+                Revision,
+                run_id=state["run_id"],
+            )
+        except LlmError as e:
+            return {
+                "triggers": [],
+                "revisions": rev_no,
+                "errors": [*state.get("errors", []), f"revise:{e.kind}"],
+            }
+        tokens = state.get("tokens", 0) + res.tokens_in + res.tokens_out
+        # Code clamps the revision: caps, fresh ids, only queries that pass check_query and were not tried.
+        room = max(0, s.max_subquestions - sum(1 for sq in before if sq["id"] not in state.get("done_sq", [])))
+        new_sqs: list[dict[str, Any]] = []
+        for i, sq in enumerate(res.value.sub_questions[: max(1, room)]):
+            qs = [q for q in (check_query(x, tried) for x in sq.queries) if q]
+            if qs:
+                new_sqs.append(sq.model_copy(update={"id": f"r{rev_no}s{i + 1}", "queries": qs}).model_dump())
+        after = [sq for sq in before if sq["id"] in state.get("done_sq", [])] + new_sqs
+        deps.revisions.record(
+            state["run_id"], rev_no, primary_trigger(triggers), triggers, before, after, res.value.rationale
+        )
+        return {"plan": {"sub_questions": after}, "revisions": rev_no, "triggers": [], "tokens": tokens}
+
+    def after_revise(state: RunState) -> Literal["research", "synthesize"]:
+        pending = [sq for sq in state["plan"]["sub_questions"] if sq["id"] not in state.get("done_sq", [])]
+        return "research" if pending else "synthesize"
 
     async def synthesize(state: RunState) -> dict[str, Any]:
         # Built ONLY from verified findings. No LLM here, so nothing unverified can be added.
@@ -189,69 +310,52 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
 
     async def persist(state: RunState) -> dict[str, Any]:
         # Writer role: only here (and the approval endpoint, C5). G4.
-        with db.connect("writer") as conn, conn.transaction():
-            row = conn.execute(
-                "INSERT INTO reports (run_id, target_cik, target_name, summary)"
-                " VALUES (%s,%s,%s,%s) RETURNING id",
-                (
-                    state["run_id"],
-                    state["target"]["cik"],
-                    state["target"]["title"],
-                    state["report"]["summary"],
-                ),
-            ).fetchone()
-            assert row is not None
-            report_id = str(row[0])
-            for f in state.get("findings", []):
-                conn.execute(
-                    "INSERT INTO findings (report_id, run_id, target_cik, exposed_company, exposed_cik,"
-                    " exposed_status, target_role, quote, passage_id, accession, doc_url, form, filing_date,"
-                    " filer_cik, filer_name) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
-                    (
-                        report_id,
-                        state["run_id"],
-                        f["target_cik"],
-                        f["exposed_company"],
-                        f["exposed_cik"],
-                        f["exposed_status"],
-                        f["target_role"],
-                        f["quote"],
-                        f["passage_id"],
-                        f["accession"],
-                        f["doc_url"],
-                        f["form"],
-                        f["filing_date"],
-                        f["filer_cik"],
-                        f["filer_name"],
-                    ),
-                )
-            conn.execute(
-                "UPDATE runs SET plan = %s::jsonb, updated_at = now() WHERE id = %s",
-                (
-                    json.dumps(
-                        {
-                            "plan": state["plan"],
-                            "source": state.get("plan_source"),
-                            "research": state.get("research", []),
-                            "tokens": state.get("tokens", 0),
-                            "errors": state.get("errors", []),
-                        }
-                    ),
-                    state["run_id"],
-                ),
-            )
+        meta = {
+            "plan": state["plan"],
+            "original_plan": state.get("original_plan"),
+            "revisions": state.get("revisions", 0),
+            "budget_exceeded": state.get("budget_exceeded", False),
+            "source": state.get("plan_source"),
+            "research": state.get("research", []),
+            "tokens": state.get("tokens", 0),
+            "errors": state.get("errors", []),
+        }
+        report_id = deps.store.save(
+            state["run_id"], state["target"], state["report"]["summary"], state.get("findings", []), meta
+        )
         return {"report_id": report_id}
 
     g = StateGraph(RunState)
     g.add_node("intake", intake)
     g.add_node("plan", plan)
     g.add_node("research", run_research)
+    g.add_node("check_plan", check_plan)
+    g.add_node("revise_plan", revise_plan)
     g.add_node("synthesize", synthesize)
     g.add_node("persist", persist)
     g.add_edge(START, "intake")
     g.add_edge("intake", "plan")
     g.add_edge("plan", "research")
-    g.add_edge("research", "synthesize")
+    g.add_edge("research", "check_plan")
+    g.add_conditional_edges("check_plan", after_check, ["revise_plan", "synthesize"])
+    g.add_conditional_edges("revise_plan", after_revise, ["research", "synthesize"])
     g.add_edge("synthesize", "persist")
     g.add_edge("persist", END)
     return g.compile(checkpointer=checkpointer)
+
+
+def _brief(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """What the judge and reviser see about each sub-question. No filing text: only our own summaries."""
+    return [
+        {
+            "id": r["sub_question"]["id"],
+            "relationship_type": r["sub_question"]["relationship_type"],
+            "status": r.get("status"),
+            "rounds": r.get("rounds"),
+            "queries": r.get("queries"),
+            "verified_findings": r.get("findings"),
+            "roles_found": sorted(set(r.get("roles", []))),
+            "companies": r.get("companies", [])[:10],
+        }
+        for r in results
+    ]

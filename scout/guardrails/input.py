@@ -29,9 +29,7 @@ def validate_question(question: str, *, run_id: str | None = None) -> Rejection 
         events.record("G6", "rejected_input", run_id=run_id, raw_input=q, field="question", reason="too_long")
         return Rejection("question", "too_long", f"Questions are limited to {MAX_QUESTION} characters.")
     if not _ALLOWED.match(q):
-        events.record(
-            "G6", "rejected_input", run_id=run_id, raw_input=q, field="question", reason="characters"
-        )
+        events.record("G6", "rejected_input", run_id=run_id, raw_input=q, field="question", reason="characters")
         return Rejection("question", "characters", "The question has characters that are not allowed.")
     hits = detect_injection(q)
     if hits:

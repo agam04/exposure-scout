@@ -15,12 +15,14 @@ from scout.agent import runner
 from scout.config import get_settings
 from scout.edgar.client import SecError
 from scout.edgar.companies import company_index
+from scout.guardrails.budget import IpRateLimiter
 from scout.guardrails.input import validate_company, validate_question
 from scout.web import queries
 from scout.web.templating import templates
 
 router = APIRouter()
 ACTIVE = {"queued", "running"}
+limiter = IpRateLimiter(get_settings().api_rate_limit_per_min)
 
 
 def _index(
@@ -66,6 +68,9 @@ async def read_form(request: Request, max_bytes: int = 4096) -> dict[str, str]:
 
 @router.post("/runs")
 async def create(request: Request) -> Response:
+    # G5: per-IP limit on run creation. uvicorn runs with proxy headers, so this is the real client IP.
+    if not limiter.allow(request.client.host if request.client else "unknown"):
+        return _index(request, error="Too many runs from your address. Wait a minute.", status=429)
     data = await read_form(request)
     company, question, mode = data.get("company", ""), data.get("question", ""), data.get("mode", "agent")
     form = {"company": company, "question": question}
@@ -75,9 +80,7 @@ async def create(request: Request) -> Response:
     try:
         idx = await company_index(runner.sec())
     except SecError:
-        return _index(
-            request, error="SEC company list is unavailable right now. Try again.", form=form, status=503
-        )
+        return _index(request, error="SEC company list is unavailable right now. Try again.", form=form, status=503)
     target = idx.resolve(company)
     if target is None:
         cands = [f"{c.title} ({c.ticker})" for c in idx.candidates(company)]
@@ -90,9 +93,7 @@ async def create(request: Request) -> Response:
         )
     end = date.today()
     window = (end - timedelta(days=730), end)
-    run_id = runner.start(
-        question.strip(), target, window, "single_shot" if mode == "single_shot" else "agent"
-    )
+    run_id = runner.start(question.strip(), target, window, "single_shot" if mode == "single_shot" else "agent")
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 
@@ -120,6 +121,8 @@ def _ctx(run_id: str) -> dict[str, Any]:
         "research": meta.get("research", []),
         "tokens": meta.get("tokens"),
         "events": queries.guardrail_events(run_id),
+        "revisions": queries.plan_revisions(run_id),
+        "original_plan": (meta.get("original_plan") or {}).get("sub_questions", []),
     }
 
 

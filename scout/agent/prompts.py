@@ -64,13 +64,49 @@ def extract_user(target_title: str, names: list[str], sq: dict[str, Any], blocks
     )
 
 
-def grade_user(
-    sq: dict[str, Any], round_no: int, max_rounds: int, tried: list[str], summary: dict[str, Any]
-) -> str:
+def grade_user(sq: dict[str, Any], round_no: int, max_rounds: int, tried: list[str], summary: dict[str, Any]) -> str:
     return (
         f"Sub-question: is the target a {sq['relationship_type']} of US filers? "
         f"Hypothesis: {sq['hypothesis']}\n"
         f"Round {round_no} of at most {max_rounds}. Queries tried so far: {json.dumps(tried)}.\n"
         f"This round: {json.dumps(summary)}\n"
         "Decide enough, refine (with refined_query) or give_up."
+    )
+
+
+SYSTEM_JUDGE = f"""You review a research run on supply-chain exposure before the report is written.
+Given the plan and what each sub-question found, decide whether the remaining plan should change:
+for example, evidence pointed to a relationship nobody asked about, or the findings do not fit the
+question. Do not ask for a revision just to search more of the same.
+{DATA_RULE}
+Reply with JSON only."""
+
+SYSTEM_REVISE = f"""You revise a research plan for SEC EDGAR full-text search (keywords and quoted
+phrases only). You get the reasons the current plan failed. Write the sub-questions to run next:
+new keywords for a branch that found nothing (name variants, a different product or facility term),
+drop a branch the evidence contradicts, or add a branch the evidence pointed to. Never reuse a query
+that was already tried.
+{DATA_RULE}
+Reply with JSON only."""
+
+
+def judge_user(question: str, plan: list[dict[str, Any]], results: list[dict[str, Any]]) -> str:
+    return (
+        f"<question>{question}</question>\nPlan: {json.dumps(plan)}\n"
+        f"Results per sub-question: {json.dumps(results)}\nShould the plan be revised?"
+    )
+
+
+def revise_user(
+    question: str,
+    plan: list[dict[str, Any]],
+    triggers: list[dict[str, Any]],
+    tried: list[str],
+    results: list[dict[str, Any]],
+) -> str:
+    return (
+        f"<question>{question}</question>\nCurrent plan: {json.dumps(plan)}\n"
+        f"Why it needs revising: {json.dumps(triggers)}\n"
+        f"Results so far: {json.dumps(results)}\nQueries already tried: {json.dumps(tried)}\n"
+        "Write the revised sub-questions to run next."
     )

@@ -9,8 +9,9 @@ from datetime import date
 from typing import Any, Literal
 
 from scout import db
-from scout.agent.deps import DbRecorder, Deps
+from scout.agent.deps import DbRecorder, DbRevisions, Deps
 from scout.agent.graph import build_graph
+from scout.agent.store import DbStore
 from scout.config import get_settings
 from scout.edgar.client import SecClient
 from scout.edgar.companies import Company, company_index
@@ -41,14 +42,14 @@ async def get_deps() -> Deps:
             companies=await company_index(sec()),
             cache=PostgresCache(),
             recorder=DbRecorder(),
+            revisions=DbRevisions(),
+            store=DbStore(),
             guardrails_on=s.scout_guardrails == "on",
         )
     return _deps
 
 
-def create_run(
-    question: str, target: Company, window: tuple[date, date], mode: Literal["agent", "single_shot"]
-) -> str:
+def create_run(question: str, target: Company, window: tuple[date, date], mode: Literal["agent", "single_shot"]) -> str:
     with db.connect("writer") as conn:
         row = conn.execute(
             "INSERT INTO runs (question, target_cik, target_name, mode, window_start, window_end)"
@@ -67,9 +68,7 @@ def set_status(run_id: str, status: str, error: str | None = None) -> None:
         )
 
 
-async def execute(
-    run_id: str, question: str, target: Company, window: tuple[date, date], mode: str
-) -> dict[str, Any]:
+async def execute(run_id: str, question: str, target: Company, window: tuple[date, date], mode: str) -> dict[str, Any]:
     set_status(run_id, "running")
     try:
         deps = await get_deps()
@@ -84,7 +83,7 @@ async def execute(
                 "mode": mode,
             }
         )
-        set_status(run_id, "done")
+        set_status(run_id, "budget_exceeded" if out.get("budget_exceeded") else "done")
         return out
     except LlmError as e:
         log.error("run failed", extra={"run_id": run_id, "kind": e.kind})
@@ -95,9 +94,7 @@ async def execute(
     return {}
 
 
-def start(
-    question: str, target: Company, window: tuple[date, date], mode: Literal["agent", "single_shot"]
-) -> str:
+def start(question: str, target: Company, window: tuple[date, date], mode: Literal["agent", "single_shot"]) -> str:
     run_id = create_run(question, target, window, mode)
     task = asyncio.create_task(execute(run_id, question, target, window, mode))
     _tasks.add(task)
