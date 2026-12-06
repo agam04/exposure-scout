@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Exposure Scout{% endblock %}</title>
   <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx-2.0.11.min.js" defer></script>
 </head>
 <body>
-  <header><a href="/" class="brand">Exposure Scout</a></header>
+  <header>
+    <a href="/" class="brand">Exposure Scout</a>
+    <nav><a href="/">New run</a><a href="/runs">Runs</a></nav>
+  </header>
   <main>{% block content %}{% endblock %}</main>
-  <footer>build {{ sha }}</footer>
+  <footer>build {{ sha }} · times shown in America/Los_Angeles · filing dates as reported by EDGAR</footer>
 </body>
 </html>

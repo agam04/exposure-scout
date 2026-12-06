@@ -12,6 +12,8 @@ SHA="$(git rev-parse --short HEAD)"
 if [[ -n "$(git status --porcelain)" ]]; then SHA="${SHA}-dirty"; fi
 IMAGE="${REGION}-docker.pkg.dev/${GCP_PROJECT}/${REPO}/${SERVICE}:${SHA}"
 
+# --no-cpu-throttling: runs execute in a background task after the POST returns; with throttling on,
+# Cloud Run gives that task almost no CPU between requests. min-instances 0 keeps the cost small.
 # Secrets that exist in Secret Manager get mounted as env vars. Missing ones are skipped, so C0 can ship
 # before the DB and NIM key exist.
 SECRETS=(DATABASE_URL_AGENT_RO DATABASE_URL_WRITER DATABASE_URL_LOG NIM_API_KEY SCOUT_ADMIN_TOKEN SEC_USER_AGENT)
@@ -35,6 +37,7 @@ gcloud run deploy "$SERVICE" --project "$GCP_PROJECT" --region "$REGION" \
   --allow-unauthenticated \
   --min-instances 0 --max-instances 2 --concurrency 20 \
   --cpu 1 --memory 1Gi --timeout 600 \
+  --no-cpu-throttling \
   --set-env-vars "SCOUT_ENV=prod,DISPLAY_TZ=America/Los_Angeles,GIT_SHA=${SHA}" \
   ${SECRET_ARG}
 

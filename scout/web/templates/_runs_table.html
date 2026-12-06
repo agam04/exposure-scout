@@ -1,0 +1,10 @@
+{% if runs %}
+<table class="runs">
+  <thead><tr><th>Started</th><th>Target</th><th>Question</th><th>Mode</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+  <tr><td><a href="/runs/{{ r.id }}">{{ r.created_at | when }}</a></td><td>{{ r.target_name }}</td><td>{{ r.question }}</td><td>{{ r.mode }}</td><td><span class="status s-{{ r.status }}">{{ r.status }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No runs yet.</p>{% endif %}

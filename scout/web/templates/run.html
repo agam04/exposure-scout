@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ run.target_name }} · Exposure Scout{% endblock %}
+{% block content %}
+<p class="muted"><a href="/">New run</a></p>
+<h1>{{ run.target_name }}</h1>
+<p class="question">{{ run.question }}</p>
+<div id="panels" {% if active %}hx-get="/runs/{{ run.id }}/panels" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+{% include "_panels.html" %}
+</div>
+{% endblock %}

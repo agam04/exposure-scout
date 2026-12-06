@@ -1,6 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Who is exposed?</h1>
-<p>Ask which US companies have disclosed a supplier, customer, competitor or partner link to a company, and get a report built from verified quotes in SEC filings.</p>
-<p class="muted">Research is not wired up yet. Server time: {{ now }}</p>
+<p class="lede">Name a company and ask a question. The agent searches SEC filings, reads the relevant sections, and reports which US filers disclosed a supplier, customer, competitor or partner link. Every finding is a quote checked against the filing text.</p>
+{% if not llm_ready %}<p class="warn">The language model is not configured on this deployment yet, so runs will fail at the planning step.</p>{% endif %}
+{% if error %}<div class="error" role="alert">{{ error }}{% if candidates %}<br>Did you mean: {{ candidates | join(", ") }}?{% endif %}</div>{% endif %}
+<form method="post" action="/runs" class="ask">
+  <label>Company <input name="company" value="{{ form.company or '' }}" placeholder="TSMC, Corning, GLW" required maxlength="120"></label>
+  <label>Question <input name="question" value="{{ form.question or '' }}" placeholder="If TSMC's Arizona fab goes down, which US companies have disclosed exposure?" required maxlength="500"></label>
+  <fieldset class="mode"><legend>Mode</legend>
+    <label><input type="radio" name="mode" value="agent" checked> Agent (plans, refines queries)</label>
+    <label><input type="radio" name="mode" value="single_shot"> Single shot (one query, one round)</label>
+  </fieldset>
+  <button type="submit">Research</button>
+</form>
+<h2>Recent runs</h2>
+{% include "_runs_table.html" %}
 {% endblock %}

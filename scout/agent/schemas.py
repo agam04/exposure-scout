@@ -40,3 +40,28 @@ class Candidate(BaseModel):
 
 class Extraction(BaseModel):
     candidates: list[Candidate] = Field(default_factory=list, max_length=20)
+
+
+class Grade(BaseModel):
+    decision: Literal["enough", "refine", "give_up"] = Field(
+        description="enough: the verified findings answer this sub-question. refine: a better keyword query "
+        "would likely find more. give_up: further searching is unlikely to help."
+    )
+    reason: str = Field(max_length=400)
+    refined_query: str | None = Field(
+        default=None,
+        max_length=120,
+        description="Only for refine: a new EDGAR full-text search query. Keywords and quoted phrases only.",
+    )
+
+
+class SubQuestion(BaseModel):
+    id: str = Field(max_length=8, description="Short id like 'sq1'.")
+    relationship_type: Relationship = Field(description="What the target would be to the exposed companies.")
+    queries: list[str] = Field(min_length=1, max_length=3, description="EDGAR full-text keyword queries.")
+    hypothesis: str = Field(max_length=300)
+    expected_evidence: str = Field(max_length=300)
+
+
+class Plan(BaseModel):
+    sub_questions: list[SubQuestion] = Field(min_length=1, max_length=6)

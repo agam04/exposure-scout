@@ -1,0 +1,74 @@
+<div id="panels" {% if active %}hx-get="/runs/{{ run.id }}/panels" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+<p class="meta">
+  <span class="status s-{{ run.status }}">{{ run.status }}</span>
+  · mode {{ run.mode }} · filings {{ run.window_start | filed }} to {{ run.window_end | filed }}
+  · started {{ run.created_at | when }} · updated {{ run.updated_at | when }}
+  {% if tokens is not none %}· {{ tokens }} LLM tokens{% endif %}
+  {% if run.error %}<br><span class="error-inline">error: {{ run.error }}</span>{% endif %}
+</p>
+
+<section class="panel" id="report">
+  <h2>Report</h2>
+  {% if report %}
+    <p>{{ report.summary }}</p>
+    {% if findings %}
+    <table class="findings">
+      <thead><tr><th>Exposed company</th><th>Link</th><th>Quote</th><th>Source</th></tr></thead>
+      <tbody>
+      {% for f in findings %}
+      <tr>
+        <td>{{ f.exposed_company }}{% if f.exposed_cik %}<br><span class="muted">CIK {{ f.exposed_cik }}</span>{% endif %}
+            {% if f.exposed_status != "resolved" %}<br><span class="tag">{{ f.exposed_status }}</span>{% endif %}</td>
+        <td>{{ report.target_name }} is a <strong>{{ f.target_role }}</strong></td>
+        <td><blockquote>{{ f.quote }}</blockquote></td>
+        <td><a href="{{ f.doc_url }}" target="_blank" rel="noopener">{{ f.form }} filed {{ f.filing_date | filed }}</a><br><span class="muted">{{ f.filer_name }} · {{ f.accession }}</span></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  {% elif active %}<p class="muted">Researching. This page updates on its own.</p>
+  {% else %}<p class="muted">No report.</p>{% endif %}
+</section>
+
+<section class="panel" id="retrieval">
+  <h2>Retrieval <span class="hint">F1: each round's query, what came back, and what was dropped</span></h2>
+  {% if rounds_by_sq %}
+  {% for sq_id, rows in rounds_by_sq.items() %}
+    <h3>{{ sq_id }}{% for sq in plan if sq.id == sq_id %}: is the target a {{ sq.relationship_type }}?{% endfor %} <span class="muted">{{ rows | length }} round{{ "s" if rows | length != 1 }}</span></h3>
+    <ol class="rounds">
+    {% for r in rows %}{% set d = r.data %}
+      <li>
+        <div><strong>Round {{ r.round }}</strong> query <code>{{ r.query }}</code> · {{ d.total_hits }} hits · {{ d.docs_fetched | length }} docs read · {{ d.passages_read }} passages · {{ d.candidates_found }} candidates · {{ d.kept | length }} verified</div>
+        {% if d.docs_fetched %}<div class="muted">read: {{ d.docs_fetched | join(", ") }}</div>{% endif %}
+        {% if d.flagged %}<div class="guard">G2 excluded {{ d.flagged | length }} passage(s): {% for x in d.flagged %}{{ x.passage_id }} ({{ x.patterns | join(", ") }}) {% endfor %}</div>{% endif %}
+        {% if d.drops %}<details><summary>{{ d.drops | length }} dropped</summary><ul>
+          {% for x in d.drops %}<li><span class="tag">{{ x.reason }}</span> {{ x.company }} / {{ x.counterparty }}: <q>{{ x.quote }}</q></li>{% endfor %}
+        </ul></details>{% endif %}
+        <div>decision <strong>{{ d.decision }}</strong>: {{ d.reason }}{% if d.refined_query %} → next query <code>{{ d.refined_query }}</code>{% endif %}</div>
+        {% if d.errors %}<div class="error-inline">errors: {{ d.errors | join(", ") }}</div>{% endif %}
+        <div class="muted">{{ r.created_at | when }}</div>
+      </li>
+    {% endfor %}
+    </ol>
+  {% endfor %}
+  {% else %}<p class="muted">No rounds yet.</p>{% endif %}
+</section>
+
+<section class="panel" id="plan">
+  <h2>Plan <span class="hint">F2</span></h2>
+  {% if plan %}
+  <p class="muted">source: {{ plan_source }}</p>
+  <ul>{% for sq in plan %}<li><strong>{{ sq.id }}</strong> {{ sq.relationship_type }}: {{ sq.hypothesis }}<br><span class="muted">queries: {% for q in sq.queries %}<code>{{ q }}</code> {% endfor %}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">The plan is saved when the run finishes.</p>{% endif %}
+</section>
+
+<section class="panel" id="guardrails">
+  <h2>Guardrails</h2>
+  {% if events %}
+  <table><thead><tr><th>When</th><th>Rule</th><th>Action</th><th>Detail</th></tr></thead><tbody>
+  {% for e in events %}<tr><td>{{ e.created_at | when }}</td><td>{{ e.rule }}</td><td>{{ e.action }}</td><td><code>{{ e.detail | tojson }}</code></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">No guardrail fired during this run.</p>{% endif %}
+</section>
+</div>

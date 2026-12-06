@@ -10,3 +10,7 @@ tzdata==2026.6
 # FastAPI 0.165 calls _logs.get_logger() with a signature that breaks on opentelemetry-api 1.46.0
 # (TypeError on every request, seen on Cloud Run 2026-12-04). 1.45.3 works.
 opentelemetry-api==1.45.3
+langgraph==1.2.25
+langgraph-checkpoint==4.3.2
+langgraph-checkpoint-postgres==3.2.1
+psycopg-pool==3.3.3
