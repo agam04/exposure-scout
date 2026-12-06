@@ -200,9 +200,13 @@ class NimClient:
             if r.status_code >= 400:
                 raise LlmError("http_status", model, status=r.status_code)
             data = r.json()
-            content = data["choices"][0]["message"].get("content") or ""
+            choice = data["choices"][0]
+            content = choice["message"].get("content") or ""
             usage = data.get("usage") or {}
             tin, tout = int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
+            if choice.get("finish_reason") == "length":
+                # Out of output tokens (usually spent on reasoning). A repair prompt would hit the same wall.
+                raise LlmError("truncated", model, msg=f"completion_tokens={tout}")
         except httpx.TimeoutException as e:
             self._log(run_id, node, model, is_backup, None, None, t0, False, "timeout")
             raise LlmError("timeout", model) from e
@@ -210,7 +214,10 @@ class NimClient:
             self._log(run_id, node, model, is_backup, None, None, t0, False, "transport")
             raise LlmError("transport", model) from e
         except LlmError as e:
-            self._log(run_id, node, model, is_backup, None, None, t0, False, f"http_{status}")
+            if e.kind == "truncated":
+                self._log(run_id, node, model, is_backup, tin, tout, t0, False, "truncated")
+            else:
+                self._log(run_id, node, model, is_backup, None, None, t0, False, f"http_{status}")
             raise e
         except (KeyError, IndexError, ValueError) as e:
             self._log(run_id, node, model, is_backup, None, None, t0, False, "bad_response")
@@ -258,7 +265,7 @@ class NimClient:
                 last = e
                 # Only availability problems move to the backup. A schema failure would fail there too
                 # for the same prompt, and we would rather see it.
-                if e.kind not in ("http_status", "timeout", "transport") or (
+                if e.kind not in ("http_status", "timeout", "transport", "truncated") or (
                     e.status is not None and e.status not in RETRY_STATUS
                 ):
                     raise

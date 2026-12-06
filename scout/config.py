@@ -29,10 +29,12 @@ class Settings(BaseSettings):
     model_extract: str = ""
     model_grade: str = ""
     model_backup: str = ""
-    nim_structured_mode: Literal["nvext", "response_format", "prompt"] = "nvext"
+    # Hosted NIM (integrate.api.nvidia.com) rejects nvext.guided_json with 400; response_format works (2026-12-06).
+    nim_structured_mode: Literal["nvext", "response_format", "prompt"] = "response_format"
     llm_timeout_s: float = 90.0
     llm_temperature: float = 0.1
-    llm_max_output_tokens: int = 2048
+    # Reasoning models spend most output tokens thinking before the JSON; 2048 truncated replies.
+    llm_max_output_tokens: int = 8192
 
     # SEC fair access: real name + contact in the User-Agent.
     sec_user_agent: str = ""

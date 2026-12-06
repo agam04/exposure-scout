@@ -49,7 +49,7 @@ def git_sha() -> str:
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default=",".join(CANDIDATES))
-    ap.add_argument("--modes", default="nvext,response_format")
+    ap.add_argument("--modes", default="response_format,prompt")
     ap.add_argument("--n", type=int, default=5)
     args = ap.parse_args()
 

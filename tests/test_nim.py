@@ -54,7 +54,7 @@ async def test_sends_schema_via_nvext_and_parses() -> None:
         seen["auth"] = r.headers["authorization"]
         return reply('{"answer": "ok", "n": 2}')
 
-    c, logger = client(h)
+    c, logger = client(h, nim_structured_mode="nvext")
     res = await c.structured("extract", [{"role": "user", "content": "x"}], Out, run_id="r1")
     assert res.value == Out(answer="ok", n=2) and not res.is_backup and res.tokens_in == 10
     assert seen["model"] == "primary/m" and seen["auth"] == "Bearer k"
@@ -128,3 +128,33 @@ def test_extract_json_handles_think_and_fences() -> None:
 def test_missing_key_is_refused() -> None:
     with pytest.raises(LlmError):
         NimClient(Settings(nim_api_key=None, _env_file=None))  # type: ignore[call-arg]
+
+
+async def test_default_mode_is_response_format() -> None:
+    seen: dict[str, object] = {}
+
+    def h(r: httpx.Request) -> httpx.Response:
+        seen.update(json.loads(r.content))
+        return reply('{"answer": "ok", "n": 1}')
+
+    c, _ = client(h)
+    await c.structured("extract", [{"role": "user", "content": "x"}], Out)
+    assert "response_format" in seen and "nvext" not in seen and seen["max_tokens"] == 8192
+
+
+async def test_truncated_reply_falls_back_and_is_logged() -> None:
+    def h(r: httpx.Request) -> httpx.Response:
+        if json.loads(r.content)["model"] == "primary/m":
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [{"message": {"content": '{"ans'}, "finish_reason": "length"}],
+                    "usage": {"prompt_tokens": 50, "completion_tokens": 8192},
+                },
+            )
+        return reply('{"answer": "b", "n": 0}')
+
+    c, logger = client(h)
+    res = await c.structured("extract", [{"role": "user", "content": "x"}], Out)
+    assert res.is_backup
+    assert (logger.records[0].error, logger.records[0].tokens_out) == ("truncated", 8192)
