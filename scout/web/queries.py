@@ -90,3 +90,15 @@ def approvals(run_id: str) -> list[dict[str, Any]]:
         "SELECT created_at, gate, decision, excluded, actor FROM approvals WHERE run_id = %s ORDER BY created_at",
         (run_id,),
     )
+
+
+def guardrail_summary() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    counts = _rows(
+        "SELECT rule, action, count(*) AS n, max(created_at) AS last FROM guardrail_events"
+        " WHERE rule <> 'test' GROUP BY rule, action ORDER BY rule, action"
+    )
+    recent = _rows(
+        "SELECT created_at, rule, action, run_id, detail FROM guardrail_events WHERE rule <> 'test'"
+        " ORDER BY created_at DESC LIMIT 50"
+    )
+    return counts, recent

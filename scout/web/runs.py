@@ -142,3 +142,9 @@ def run_panels(request: Request, run_id: str) -> HTMLResponse:
 @router.get("/runs", response_class=HTMLResponse)
 def runs_page(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "runs.html", {"runs": queries.recent_runs(100)})
+
+
+@router.get("/guardrails", response_class=HTMLResponse)
+def guardrails_page(request: Request) -> HTMLResponse:
+    counts, recent = queries.guardrail_summary()
+    return templates.TemplateResponse(request, "guardrails.html", {"counts": counts, "recent": recent})

@@ -8,7 +8,10 @@ from urllib.parse import urlsplit, urlunsplit
 
 import pytest
 
-# Tests never read a developer's .env by accident.
+# Tests never read a developer's .env: no real credentials, no writes to the demo database.
+os.environ["SCOUT_ENV_FILE"] = ""
+for _k in ("DATABASE_URL_AGENT_RO", "DATABASE_URL_WRITER", "DATABASE_URL_LOG", "DATABASE_URL_CKPT", "NIM_API_KEY"):
+    os.environ.pop(_k, None)
 os.environ.setdefault("SCOUT_ENV", "test")
 os.environ.setdefault("SEC_USER_AGENT", "Scout Tests tests@example.com")
 

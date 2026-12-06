@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Guardrails · Exposure Scout{% endblock %}
+{% block content %}
+<h1>Guardrails</h1>
+<p class="lede">Every time a guardrail blocks or flags something it writes a row here. Inputs are stored only as a short hash.</p>
+<table class="rules"><thead><tr><th>Rule</th><th>What it enforces</th></tr></thead><tbody>
+<tr><td>G1</td><td>Quotes must be exact text from the stored filing passage, inside the date window, with a resolvable company</td></tr>
+<tr><td>G2</td><td>Filing text and notes are data; passages that talk to the model are excluded</td></tr>
+<tr><td>G3</td><td>Only efts.sec.gov and www.sec.gov over https, rate limited</td></tr>
+<tr><td>G4</td><td>Read-only agent role; approvals and corrections need the admin token</td></tr>
+<tr><td>G5</td><td>Per-run token, round, sub-question and revision caps; per-IP limit on new runs</td></tr>
+<tr><td>G6</td><td>Question length and characters; company must resolve to one SEC registrant</td></tr>
+<tr><td>G7</td><td>Corrections are structured fields; notes are capped and screened before they can reach the model</td></tr>
+</tbody></table>
+<section class="panel"><h2>Counts</h2>
+{% if counts %}<table><thead><tr><th>Rule</th><th>Action</th><th>Count</th><th>Last</th></tr></thead><tbody>
+{% for c in counts %}<tr><td>{{ c.rule }}</td><td>{{ c.action }}</td><td>{{ c.n }}</td><td>{{ c.last | when }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">No events yet.</p>{% endif %}
+</section>
+<section class="panel"><h2>Recent</h2>
+{% if recent %}<table><thead><tr><th>When</th><th>Rule</th><th>Action</th><th>Run</th><th>Detail</th></tr></thead><tbody>
+{% for e in recent %}<tr><td>{{ e.created_at | when }}</td><td>{{ e.rule }}</td><td>{{ e.action }}</td><td>{% if e.run_id and e.run_id|length == 36 %}<a href="/runs/{{ e.run_id }}">{{ e.run_id[:8] }}</a>{% endif %}</td><td><code>{{ e.detail | tojson }}</code></td></tr>{% endfor %}
+</tbody></table>{% endif %}
+</section>
+{% endblock %}

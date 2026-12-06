@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -10,7 +11,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # SCOUT_ENV_FILE="" disables .env (the test suite sets this so tests never see real credentials).
+    model_config = SettingsConfigDict(env_file=os.environ.get("SCOUT_ENV_FILE", ".env") or None, extra="ignore")
 
     # Postgres (Neon). Two roles, see AGENTS.md G4. Optional at boot so /health never needs the DB.
     database_url_agent_ro: SecretStr | None = None
