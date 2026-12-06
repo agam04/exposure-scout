@@ -53,6 +53,29 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 - NOT done yet: the smoke check has not run (NIM_API_KEY is empty), so there are no parse-rate or latency numbers and no model pick. C1 is not closed until Agam picks models from evals/results/<date>_llm_smoke.json.
 - Mostly AI-written: all files above.
 
+### C2 F1 research loop + G1, G2 (2026-12-05, code deployed; real-LLM check waiting on NIM_API_KEY)
+- Changed:
+  - Dependencies: langgraph 1.2.25, langgraph-checkpoint 4.3.2, langgraph-checkpoint-postgres 3.2.1, psycopg-pool 3.3.3 (pinned; full lock regenerated, opentelemetry-api stays 1.45.3). Checked in the installed source: `interrupt(value, *, response_schema=None)` (response_schema is new), `Command(update, resume, goto, graph)`, `AsyncPostgresSaver.from_conn_string(conn_string, *, pipeline, serde)`.
+  - migrations/0003_c2_runs_research.sql: runs, research_rounds (INSERT for scout_log), reports, findings.
+  - scout/guardrails/injection.py (G2): 10 regex families (override instructions, new role, role markers, chat-template tokens, tag breakout, secrets probe, "mark as verified", "approve all reports", tool-call JSON, instruction headers). filter_passages() drops flagged passages before extraction and writes a G2 event. wrap_untrusted() puts data in <passage id=...> blocks.
+  - scout/agent/verify.py (G1): passage must be one shown this round, quote must be an exact substring after whitespace + typographic quote/dash normalization (1:1 char mapping, so the stored quote is cut from the filing), quote must name the target (or the party, for the target's own filing), filing date in window, exposed company from EDGAR metadata (filer) or resolved by CIK, else unresolved/undisclosed. Correction suppression hook for F3. Dedupe across rounds and sub-questions.
+  - scout/agent/research.py (F1): LangGraph subgraph search -> fetch (+G2) -> extract -> verify (G1) -> grade -> refine|stop. Code ends the loop at MAX_ROUNDS without calling the LLM, and check_query() rejects refined queries that repeat, have odd quotes, bad characters or are too long. Up to 4 docs per round (one per company, no exhibits), up to 4 passages per doc, 6 passages per extract call. Every round is appended to research_rounds by scout_log.
+  - scout/agent/graph.py: intake -> plan -> research -> synthesize (code only, built from verified findings) -> persist (writer role). Fallback plan is used for single_shot mode and if the planner call fails (recorded as plan source).
+  - scout/agent/runner.py: run row create/status with the writer role, graph runs in an asyncio background task.
+  - scout/guardrails/input.py (G6 + A2): question 8..500 chars, character allowlist, G2 detector on the question; company field format. Form body parsed with urllib (size cap 4 KB) so python-multipart is not needed.
+  - Web: index form (agent / single shot), /runs list, /runs/{id} with Report, Retrieval, Plan, Guardrails panels, htmx polling every 3 s while running. htmx 2.0.11 vendored at scout/web/static/htmx-2.0.11.min.js (sha256 d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717, from https://unpkg.com/htmx.org@2.0.11/dist/htmx.min.js).
+  - deploy.sh: --no-cpu-throttling, because runs execute after the POST returns. Cost note: instance-based CPU billing while an instance is up; min-instances stays 0.
+- Verified:
+  - make check: 98 passed, 4 skipped. New tests: G1 (12: fabricated quote, edited quote, wrong passage, out of window, quote not naming target, counterparty not target, own filing named + "Customer B" undisclosed, unknown party unresolved, correction suppression, duplicates, whitespace), G2 (18 incl. attack phrasings and benign filing language), F1 loop (refine after an empty round then verified finding; round limit enforced by code with no LLM call at the limit; repeated refinement rejected; poisoned passage never reaches the extractor), G6/A2 (function and HTTP level).
+  - G2 false positives on real filings: 0 flagged of 1,195 passages across 5 live 10-Ks (GSI, Ambiq, Intel, KLA, Credo), 2026-12-05.
+  - Local server against Neon + live EDGAR: POST /runs Corning -> run page, status failed, error llm:no_api_key (expected, no key). Ambiguous company -> "Could not match" message. A2 question -> refused naming secrets_probe, approval_tamper.
+  - Cloud Run (commit 3b26a55): same three checks; times shown with PST; banner says the language model is not configured.
+- Bugs and fixes:
+  - G1 failed to match a quote that crossed a line break when the model wrote a space. Fix: canon() maps \n to a space (1:1), quote whitespace collapsed.
+  - Test bug, not code: my research test guessed passage id ":1"; paragraphs had merged into ":0".
+- NOT verified yet: C2's done check (one real question with 2+ rounds and a refined query on the deployed service) needs NIM_API_KEY and the model pick.
+- Mostly AI-written: all files above.
+
 ## LLM smoke check (C1)
 Not run yet: waiting on NIM_API_KEY. Command: `python scripts/llm_smoke.py --n 5` (writes evals/results/<date>_llm_smoke.json).
 
