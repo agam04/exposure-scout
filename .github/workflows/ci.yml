@@ -17,4 +17,4 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements-dev.txt
       - run: make check
-      - run: .venv/bin/python scripts/capmap.py --check || true  # strict once all features have markers
+      - run: .venv/bin/python scripts/capmap.py --check
