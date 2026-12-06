@@ -23,6 +23,14 @@ for s in "${SECRETS[@]}"; do
     SECRET_FLAGS+=("${s}=${s}:latest")
   fi
 done
+# Model ids are config, not secrets: read them from .env (or the environment) and pass them through.
+ENV_VARS="SCOUT_ENV=prod,DISPLAY_TZ=America/Los_Angeles,GIT_SHA=${SHA}"
+for v in MODEL_PLAN MODEL_EXTRACT MODEL_GRADE MODEL_BACKUP NIM_STRUCTURED_MODE MAX_ROUNDS MAX_SUBQUESTIONS \
+         MAX_REVISIONS MAX_TOKENS_PER_RUN; do
+  val="${!v:-}"
+  if [[ -z "$val" && -f .env ]]; then val="$(grep -E "^${v}=" .env | head -1 | cut -d= -f2- | tr -d '"')"; fi
+  if [[ -n "$val" ]]; then ENV_VARS="${ENV_VARS},${v}=${val}"; fi
+done
 SECRET_ARG=""
 if ((${#SECRET_FLAGS[@]})); then SECRET_ARG="--set-secrets=$(IFS=,; echo "${SECRET_FLAGS[*]}")"; fi
 
@@ -38,7 +46,7 @@ gcloud run deploy "$SERVICE" --project "$GCP_PROJECT" --region "$REGION" \
   --min-instances 0 --max-instances 2 --concurrency 20 \
   --cpu 1 --memory 1Gi --timeout 600 \
   --no-cpu-throttling \
-  --set-env-vars "SCOUT_ENV=prod,DISPLAY_TZ=America/Los_Angeles,GIT_SHA=${SHA}" \
+  --set-env-vars "${ENV_VARS}" \
   ${SECRET_ARG}
 
 URL="$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT" --region "$REGION" --format 'value(status.url)')"
