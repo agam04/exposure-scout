@@ -28,7 +28,7 @@ ENV_VARS="SCOUT_ENV=prod,DISPLAY_TZ=America/Los_Angeles,GIT_SHA=${SHA}"
 for v in MODEL_PLAN MODEL_EXTRACT MODEL_GRADE MODEL_BACKUP NIM_STRUCTURED_MODE MAX_ROUNDS MAX_SUBQUESTIONS \
          MAX_REVISIONS MAX_TOKENS_PER_RUN; do
   val="${!v:-}"
-  if [[ -z "$val" && -f .env ]]; then val="$(grep -E "^${v}=" .env | head -1 | cut -d= -f2- | tr -d '"')"; fi
+  if [[ -z "$val" && -f .env ]]; then val="$( (grep -E "^${v}=" .env || true) | head -1 | cut -d= -f2- | tr -d '"')"; fi
   if [[ -n "$val" ]]; then ENV_VARS="${ENV_VARS},${v}=${val}"; fi
 done
 SECRET_ARG=""
