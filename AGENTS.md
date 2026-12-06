@@ -202,9 +202,9 @@ Plus a **Memory** page (watchlist, corrections, past reports) and a **Runs** pag
 | App | Exposure Scout, built from scratch |
 | Team | Solo |
 | Framework | LangGraph |
-| LLM | NIM, per-node model config, one backup model. Exact model ids: **TBD**, pick after the C1 smoke check. |
-| DB | Neon (TBD: Agam creates the project and gives the connection strings) |
+| LLM | NIM via `response_format` json_schema (hosted NIM rejects nvext.guided_json). Agam picked 2026-12-06 from the C1 smoke check: plan/revise `nvidia/nemotron-3-ultra-550b-a55b`, extract `minimaxai/minimax-m3.1-flash`, grade/judge `nvidia/nemotron-3.5-super-vl-120b-a12b`, backup `nvidia/nemotron-3.5-super-vl-120b-a12b`. |
+| DB | Neon project exposure-scout (AWS us-west-2, Postgres 18), database `scout`; tests use `scout_test` |
 | UI | FastAPI + Jinja + htmx |
-| Due date | 5 to 7 days out. **Agam to confirm the exact date** so the plan's cut line is set. |
+| Due date | 2026-12-08 (confirmed by Agam) |
 
 Do not fill a TBD yourself. Ask.

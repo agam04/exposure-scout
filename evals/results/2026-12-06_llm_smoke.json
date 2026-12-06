@@ -1,0 +1,740 @@
+{
+  "run_at_utc": "2026-12-06T03:43:08.780210+00:00",
+  "commit": "825dc2c",
+  "doc": "https://www.sec.gov/Archives/edgar/data/1126741/000110465926070962/gsit-20260331x10k.htm",
+  "passages": [
+    "0001104659-26-070962:29",
+    "0001104659-26-070962:38",
+    "0001104659-26-070962:76"
+  ],
+  "rows": [
+    {
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "mode": "response_format",
+      "n": 5,
+      "parse_ok": 5,
+      "parse_ok_first_try": 5,
+      "p50_latency_ms": 10787,
+      "max_latency_ms": 16227,
+      "mean_tokens_out": 1740,
+      "candidates_total": 40,
+      "exact_quote_rate": 0.9,
+      "errors": [],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 9849,
+          "tokens_in": 864,
+          "tokens_out": 1752,
+          "candidates": 8,
+          "exact_quotes": 7
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 9309,
+          "tokens_in": 864,
+          "tokens_out": 1749,
+          "candidates": 8,
+          "exact_quotes": 7
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 13593,
+          "tokens_in": 864,
+          "tokens_out": 1754,
+          "candidates": 8,
+          "exact_quotes": 8
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 10787,
+          "tokens_in": 864,
+          "tokens_out": 1731,
+          "candidates": 8,
+          "exact_quotes": 7
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 16227,
+          "tokens_in": 864,
+          "tokens_out": 1718,
+          "candidates": 8,
+          "exact_quotes": 7
+        }
+      ]
+    },
+    {
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "mode": "prompt",
+      "n": 5,
+      "parse_ok": 5,
+      "parse_ok_first_try": 5,
+      "p50_latency_ms": 33659,
+      "max_latency_ms": 43237,
+      "mean_tokens_out": 5209,
+      "candidates_total": 15,
+      "exact_quote_rate": 1.0,
+      "errors": [],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 33659,
+          "tokens_in": 1305,
+          "tokens_out": 5585,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 27923,
+          "tokens_in": 1305,
+          "tokens_out": 4354,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 33514,
+          "tokens_in": 1305,
+          "tokens_out": 4386,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 38927,
+          "tokens_in": 1305,
+          "tokens_out": 5733,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 43237,
+          "tokens_in": 1305,
+          "tokens_out": 5989,
+          "candidates": 3,
+          "exact_quotes": 3
+        }
+      ]
+    },
+    {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "mode": "response_format",
+      "n": 5,
+      "parse_ok": 1,
+      "parse_ok_first_try": 1,
+      "p50_latency_ms": 36738,
+      "max_latency_ms": 36738,
+      "mean_tokens_out": 6527,
+      "candidates_total": 10,
+      "exact_quote_rate": 0.8,
+      "errors": [
+        "http_status",
+        "truncated"
+      ],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 36738,
+          "tokens_in": 864,
+          "tokens_out": 6527,
+          "candidates": 10,
+          "exact_quotes": 8
+        },
+        {
+          "ok": false,
+          "error": "truncated",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "truncated",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "truncated",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "http_status",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "mode": "prompt",
+      "n": 5,
+      "parse_ok": 0,
+      "parse_ok_first_try": 0,
+      "p50_latency_ms": null,
+      "max_latency_ms": null,
+      "mean_tokens_out": null,
+      "candidates_total": 0,
+      "exact_quote_rate": null,
+      "errors": [
+        "truncated"
+      ],
+      "calls": [
+        {
+          "ok": false,
+          "error": "truncated",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "truncated",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "truncated",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "truncated",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "truncated",
+          "status": null
+        }
+      ]
+    },
+    {
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "mode": "response_format",
+      "n": 5,
+      "parse_ok": 5,
+      "parse_ok_first_try": 5,
+      "p50_latency_ms": 27847,
+      "max_latency_ms": 42010,
+      "mean_tokens_out": 1515,
+      "candidates_total": 37,
+      "exact_quote_rate": 1.0,
+      "errors": [],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 24101,
+          "tokens_in": 864,
+          "tokens_out": 1447,
+          "candidates": 7,
+          "exact_quotes": 7
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 42010,
+          "tokens_in": 864,
+          "tokens_out": 1622,
+          "candidates": 8,
+          "exact_quotes": 8
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 29264,
+          "tokens_in": 864,
+          "tokens_out": 1506,
+          "candidates": 7,
+          "exact_quotes": 7
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 27847,
+          "tokens_in": 864,
+          "tokens_out": 1461,
+          "candidates": 7,
+          "exact_quotes": 7
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 21466,
+          "tokens_in": 864,
+          "tokens_out": 1541,
+          "candidates": 8,
+          "exact_quotes": 8
+        }
+      ]
+    },
+    {
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "mode": "prompt",
+      "n": 5,
+      "parse_ok": 5,
+      "parse_ok_first_try": 5,
+      "p50_latency_ms": 48701,
+      "max_latency_ms": 52040,
+      "mean_tokens_out": 2495,
+      "candidates_total": 15,
+      "exact_quote_rate": 0.6,
+      "errors": [],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 52040,
+          "tokens_in": 1305,
+          "tokens_out": 3149,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 32455,
+          "tokens_in": 1305,
+          "tokens_out": 2344,
+          "candidates": 3,
+          "exact_quotes": 1
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 48701,
+          "tokens_in": 1305,
+          "tokens_out": 2480,
+          "candidates": 3,
+          "exact_quotes": 1
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 23558,
+          "tokens_in": 1305,
+          "tokens_out": 1663,
+          "candidates": 3,
+          "exact_quotes": 2
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 51189,
+          "tokens_in": 1305,
+          "tokens_out": 2843,
+          "candidates": 3,
+          "exact_quotes": 2
+        }
+      ]
+    },
+    {
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "mode": "response_format",
+      "n": 5,
+      "parse_ok": 0,
+      "parse_ok_first_try": 0,
+      "p50_latency_ms": null,
+      "max_latency_ms": null,
+      "mean_tokens_out": null,
+      "candidates_total": 0,
+      "exact_quote_rate": null,
+      "errors": [
+        "timeout"
+      ],
+      "calls": [
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        }
+      ]
+    },
+    {
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "mode": "prompt",
+      "n": 5,
+      "parse_ok": 0,
+      "parse_ok_first_try": 0,
+      "p50_latency_ms": null,
+      "max_latency_ms": null,
+      "mean_tokens_out": null,
+      "candidates_total": 0,
+      "exact_quote_rate": null,
+      "errors": [
+        "timeout"
+      ],
+      "calls": [
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "mode": "response_format",
+      "n": 5,
+      "parse_ok": 5,
+      "parse_ok_first_try": 5,
+      "p50_latency_ms": 50540,
+      "max_latency_ms": 53609,
+      "mean_tokens_out": 2139,
+      "candidates_total": 48,
+      "exact_quote_rate": 0.958,
+      "errors": [],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 53609,
+          "tokens_in": 835,
+          "tokens_out": 2331,
+          "candidates": 10,
+          "exact_quotes": 9
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 41349,
+          "tokens_in": 835,
+          "tokens_out": 1767,
+          "candidates": 9,
+          "exact_quotes": 9
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 50540,
+          "tokens_in": 835,
+          "tokens_out": 1999,
+          "candidates": 10,
+          "exact_quotes": 10
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 38556,
+          "tokens_in": 835,
+          "tokens_out": 2333,
+          "candidates": 10,
+          "exact_quotes": 10
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 51781,
+          "tokens_in": 835,
+          "tokens_out": 2268,
+          "candidates": 9,
+          "exact_quotes": 8
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "mode": "prompt",
+      "n": 5,
+      "parse_ok": 5,
+      "parse_ok_first_try": 5,
+      "p50_latency_ms": 31883,
+      "max_latency_ms": 43277,
+      "mean_tokens_out": 1311,
+      "candidates_total": 15,
+      "exact_quote_rate": 1.0,
+      "errors": [],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 26261,
+          "tokens_in": 1253,
+          "tokens_out": 1066,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 22455,
+          "tokens_in": 1253,
+          "tokens_out": 1267,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 35166,
+          "tokens_in": 1253,
+          "tokens_out": 1433,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 43277,
+          "tokens_in": 1253,
+          "tokens_out": 1746,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 31883,
+          "tokens_in": 1253,
+          "tokens_out": 1044,
+          "candidates": 3,
+          "exact_quotes": 3
+        }
+      ]
+    },
+    {
+      "model": "minimaxai/minimax-m3.1-flash",
+      "mode": "response_format",
+      "n": 5,
+      "parse_ok": 5,
+      "parse_ok_first_try": 5,
+      "p50_latency_ms": 10722,
+      "max_latency_ms": 27629,
+      "mean_tokens_out": 814,
+      "candidates_total": 42,
+      "exact_quote_rate": 1.0,
+      "errors": [],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 10722,
+          "tokens_in": 953,
+          "tokens_out": 650,
+          "candidates": 7,
+          "exact_quotes": 7
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 27629,
+          "tokens_in": 953,
+          "tokens_out": 984,
+          "candidates": 10,
+          "exact_quotes": 10
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 27426,
+          "tokens_in": 953,
+          "tokens_out": 1097,
+          "candidates": 11,
+          "exact_quotes": 11
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 10018,
+          "tokens_in": 953,
+          "tokens_out": 671,
+          "candidates": 7,
+          "exact_quotes": 7
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 10448,
+          "tokens_in": 953,
+          "tokens_out": 671,
+          "candidates": 7,
+          "exact_quotes": 7
+        }
+      ]
+    },
+    {
+      "model": "minimaxai/minimax-m3.1-flash",
+      "mode": "prompt",
+      "n": 5,
+      "parse_ok": 0,
+      "parse_ok_first_try": 0,
+      "p50_latency_ms": null,
+      "max_latency_ms": null,
+      "mean_tokens_out": null,
+      "candidates_total": 0,
+      "exact_quote_rate": null,
+      "errors": [
+        "timeout"
+      ],
+      "calls": [
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        }
+      ]
+    },
+    {
+      "model": "moonshotai/kimi-k3.1-pro",
+      "mode": "response_format",
+      "n": 5,
+      "parse_ok": 1,
+      "parse_ok_first_try": 1,
+      "p50_latency_ms": 83491,
+      "max_latency_ms": 83491,
+      "mean_tokens_out": 2209,
+      "candidates_total": 3,
+      "exact_quote_rate": 1.0,
+      "errors": [
+        "http_status"
+      ],
+      "calls": [
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 83491,
+          "tokens_in": 1288,
+          "tokens_out": 2209,
+          "candidates": 3,
+          "exact_quotes": 3
+        },
+        {
+          "ok": false,
+          "error": "http_status",
+          "status": 503
+        },
+        {
+          "ok": false,
+          "error": "http_status",
+          "status": 503
+        },
+        {
+          "ok": false,
+          "error": "http_status",
+          "status": 503
+        },
+        {
+          "ok": false,
+          "error": "http_status",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "model": "moonshotai/kimi-k3.1-pro",
+      "mode": "prompt",
+      "n": 5,
+      "parse_ok": 1,
+      "parse_ok_first_try": 1,
+      "p50_latency_ms": 57418,
+      "max_latency_ms": 57418,
+      "mean_tokens_out": 1443,
+      "candidates_total": 3,
+      "exact_quote_rate": 1.0,
+      "errors": [
+        "http_status",
+        "timeout"
+      ],
+      "calls": [
+        {
+          "ok": false,
+          "error": "timeout",
+          "status": null
+        },
+        {
+          "ok": false,
+          "error": "http_status",
+          "status": 503
+        },
+        {
+          "ok": false,
+          "error": "http_status",
+          "status": 503
+        },
+        {
+          "ok": false,
+          "error": "http_status",
+          "status": 503
+        },
+        {
+          "ok": true,
+          "repaired": false,
+          "latency_ms": 57418,
+          "tokens_in": 1326,
+          "tokens_out": 1443,
+          "candidates": 3,
+          "exact_quotes": 3
+        }
+      ]
+    }
+  ]
+}

@@ -150,7 +150,32 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 4. Then, with the model: C2-C5 live checks on the deployed service (2+ rounds with a refined query; a real revision; correction -> redeploy -> fresh session -> suppressed; pause -> redeploy -> approve), quality/cost evals 3 runs each mode, attacks A1-A4, ops report for the eval window.
 
 ## LLM smoke check (C1)
-Not run yet: waiting on NIM_API_KEY. Command: `python scripts/llm_smoke.py --n 5` (writes evals/results/<date>_llm_smoke.json).
+- 2026-12-06: Agam added NIM_API_KEY (pushed to Secret Manager with scripts/push_secrets.py).
+- First probe (nvidia/nemotron-3.5-lightning-30b-a3b, raw HTTP, trivial prompt): nvext.guided_json -> 400 "unknown field `guided_json`" (hosted endpoint does not accept it); response_format json_schema -> 200; plain and json_object -> 200. The model is a reasoning model: 255 of 263 completion tokens were reasoning_tokens on a one-line prompt.
+- First smoke attempt (n=1) failed both modes: nvext http_status (the 400 above); response_format schema (most likely the 2048-token cap was used up by reasoning; finish_reason was not checked then).
+- Fixes (commit after 6933bd4): default NIM_STRUCTURED_MODE=response_format; llm_max_output_tokens 2048 -> 8192; finish_reason=length raises LlmError("truncated") (logged with its token counts, falls back to the backup model, no repair attempt); smoke modes default to response_format,prompt.
+- Full smoke, 2026-12-06 (evals/results/2026-12-06_llm_smoke.json; recorded commit 825dc2c, the smoke script's own hash helper has no -dirty marker; only docs/DEV_NOTES.md was uncommitted). 3 TSMC passages from GSI's 10-K (0001104659-26-070962:29, :38, :76), 5 calls per model and mode, 90 s timeout, 8192 max output tokens.
+
+| Model | Mode | Parsed | First try | p50 ms | max ms | Candidates | Exact-quote rate | Mean tokens out | Errors |
+|---|---|---|---|---|---|---|---|---|---|
+| nvidia/nemotron-3.5-super-vl-120b-a12b | response_format | 5/5 | 5 | 10787 | 16227 | 40 | 0.90 | 1740 | - |
+| nvidia/nemotron-3.5-super-vl-120b-a12b | prompt | 5/5 | 5 | 33659 | 43237 | 15 | 1.00 | 5209 | - |
+| nvidia/nemotron-3.5-lightning-30b-a3b | response_format | 1/5 | 1 | 36738 | 36738 | 10 | 0.80 | 6527 | 503, truncated |
+| nvidia/nemotron-3.5-lightning-30b-a3b | prompt | 0/5 | 0 | - | - | 0 | - | - | truncated |
+| nvidia/nemotron-3-ultra-550b-a55b | response_format | 5/5 | 5 | 27847 | 42010 | 37 | 1.00 | 1515 | - |
+| nvidia/nemotron-3-ultra-550b-a55b | prompt | 5/5 | 5 | 48701 | 52040 | 15 | 0.60 | 2495 | - |
+| mistralai/mistral-large-4-1t-a52b | response_format | 0/5 | 0 | - | - | 0 | - | - | timeout |
+| mistralai/mistral-large-4-1t-a52b | prompt | 0/5 | 0 | - | - | 0 | - | - | timeout |
+| z-ai/glm-5.3-flash | response_format | 5/5 | 5 | 50540 | 53609 | 48 | 0.958 | 2139 | - |
+| z-ai/glm-5.3-flash | prompt | 5/5 | 5 | 31883 | 43277 | 15 | 1.00 | 1311 | - |
+| minimaxai/minimax-m3.1-flash | response_format | 5/5 | 5 | 10722 | 27629 | 42 | 1.00 | 814 | - |
+| minimaxai/minimax-m3.1-flash | prompt | 0/5 | 0 | - | - | 0 | - | - | timeout |
+| moonshotai/kimi-k3.1-pro | response_format | 1/5 | 1 | 83491 | 83491 | 3 | 1.00 | 2209 | 503 |
+| moonshotai/kimi-k3.1-pro | prompt | 1/5 | 1 | 57418 | 57418 | 3 | 1.00 | 1443 | 503, timeout |
+
+- Reading: response_format beats schema-in-prompt for most models, so it stays the default. Exact-quote rate is the share of candidate quotes that already pass the G1 substring check before any filtering; the ones that fail are what G1 drops. "Candidates" counts all candidates across 5 calls on 3 passages, so duplicates are included.
+- Decision (Agam, 2026-12-06): plan/revise nvidia/nemotron-3-ultra-550b-a55b (few calls, quality matters), extract minimaxai/minimax-m3.1-flash (fastest, exact quotes 1.00), grade/judge nvidia/nemotron-3.5-super-vl-120b-a12b (called every round), backup nvidia/nemotron-3.5-super-vl-120b-a12b (different vendor from the extractor). Not chosen: mistral-large-4 (5/5 timeouts), kimi-k3.1-pro (503s), nemotron-3.5-lightning (truncated, 503).
+- The "llm primary failed, trying backup" lines in the run output come from the smoke script passing an explicit model, so no backup was actually used.
 
 ## External code and docs adapted
 <!-- URL, file, one-line reason. Must match the "# Adapted from" comments in code. -->
