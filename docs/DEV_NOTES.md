@@ -146,7 +146,7 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 ## Waiting on Agam (as of 2026-12-06 02:30 UTC)
 1. NIM_API_KEY in .env, then `python scripts/push_secrets.py NIM_API_KEY` and `python scripts/llm_smoke.py --n 5`; pick MODEL_PLAN / MODEL_EXTRACT / MODEL_GRADE / MODEL_BACKUP from evals/results/<date>_llm_smoke.json; put them in .env; redeploy.
 2. Gold labels in evals/questions.yaml (about 25, `relationship` = what the target is to that company) and 3 demo questions.
-3. Confirm two choices made while you were out: the 4th DB role scout_ckpt (checkpoints only), and Cloud Run --no-cpu-throttling.
+3. (Done 2026-12-06: Agam confirmed scout_ckpt and --no-cpu-throttling.)
 4. Then, with the model: C2-C5 live checks on the deployed service (2+ rounds with a refined query; a real revision; correction -> redeploy -> fresh session -> suppressed; pause -> redeploy -> approve), quality/cost evals 3 runs each mode, attacks A1-A4, ops report for the eval window.
 
 ## LLM smoke check (C1)
