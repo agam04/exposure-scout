@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Memory · Exposure Scout{% endblock %}
+{% block content %}
+<h1>Memory</h1>
+<p class="lede">Stored in Postgres and recalled by plain SQL for the target company, newest first. For each company and relationship only the newest correction counts.</p>
+
+<section class="panel"><h2>Watchlist</h2>
+{% if watchlist %}<table><thead><tr><th>Added</th><th>Company</th><th>Note</th><th></th></tr></thead><tbody>
+{% for w in watchlist %}<tr><td>{{ w.created_at | when }}</td><td>{{ w.target_name }} <span class="muted">CIK {{ w.target_cik }}</span></td><td>{{ w.note }}</td>
+<td>{% if admin %}<form method="post" action="/watchlist/{{ w.target_cik }}/remove"><button type="submit">Remove</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">Nothing on the watchlist.</p>{% endif %}
+{% if admin %}<form method="post" action="/watchlist" class="inline"><input name="company" placeholder="Company or ticker" maxlength="120" required> <input name="note" placeholder="note" maxlength="280"> <button type="submit">Watch</button></form>{% endif %}
+</section>
+
+<section class="panel"><h2>Corrections</h2>
+{% if corrections %}<table><thead><tr><th>When</th><th>Id</th><th>Target CIK</th><th>Company</th><th>Relationship</th><th>Verdict</th><th>Note</th><th>Status</th></tr></thead><tbody>
+{% for c in corrections %}<tr id="c-{{ c.id }}"><td>{{ c.created_at | when }}</td><td><code>{{ (c.id|string)[:8] }}</code></td><td>{{ c.target_cik }}</td><td>{{ c.counterparty }}</td><td>{{ c.relationship_type }}</td><td><strong>{{ c.verdict }}</strong></td>
+<td>{% if c.note_flagged %}<span class="guard">note withheld from the agent (G7)</span>{% else %}{{ c.note }}{% endif %}</td>
+<td>{% if c.active %}<span class="status s-done">active</span>{% else %}<span class="muted">superseded</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">No corrections yet. Mark a finding wrong on a run page (admin).</p>{% endif %}
+</section>
+
+<section class="panel"><h2>Past reports</h2>
+{% if reports %}<table><thead><tr><th>When</th><th>Target</th><th>Status</th><th>Findings</th><th>Summary</th></tr></thead><tbody>
+{% for r in reports %}<tr id="r-{{ r.id }}"><td><a href="/runs/{{ r.run_id }}">{{ r.created_at | when }}</a></td><td>{{ r.target_name }}</td><td>{{ r.status }}</td><td>{{ r.n_findings }}</td><td>{{ r.summary }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">No reports yet.</p>{% endif %}
+</section>
+{% endblock %}

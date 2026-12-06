@@ -77,6 +77,7 @@ class Drop(BaseModel):
     counterparty: str
     quote: str
     passage_id: str
+    memory_key: str | None = None
 
 
 Resolver = Callable[[str], Company | None]
@@ -122,7 +123,7 @@ def verify_candidates(
     kept: list[Finding] = []
     drops: list[Drop] = []
 
-    def drop(c: Candidate, reason: str) -> None:
+    def drop(c: Candidate, reason: str, key: str | None = None) -> None:
         drops.append(
             Drop(
                 reason=reason,
@@ -130,6 +131,7 @@ def verify_candidates(
                 counterparty=c.counterparty_name,
                 quote=c.quote[:300],
                 passage_id=c.passage_id,
+                memory_key=key,
             )
         )
 
@@ -183,11 +185,11 @@ def verify_candidates(
             hit = resolve(exposed_name)
             exposed_cik, status = (hit.cik, "resolved") if hit else (None, "unresolved")
 
-        if (exposed_cik or norm_name(exposed_name), target_role) in suppressed or (
-            norm_name(exposed_name),
-            target_role,
-        ) in suppressed:
-            drop(c, "memory_correction")
+        hit_key = next(
+            (k for k in (exposed_cik, norm_name(exposed_name)) if k and (k, target_role) in suppressed), None
+        )
+        if hit_key is not None:
+            drop(c, "memory_correction", hit_key)
             continue
         key = (exposed_cik or norm_name(exposed_name), target_role, meta.accession)
         if key in seen:

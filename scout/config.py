@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     database_url_writer: SecretStr | None = None
     # Append-only: INSERT on filing_cache, llm_calls, guardrail_events.
     database_url_log: SecretStr | None = None
+    # LangGraph checkpoints only: SELECT/INSERT/UPDATE/DELETE on the checkpoint tables.
+    database_url_ckpt: SecretStr | None = None
 
     # NVIDIA NIM
     nim_api_key: SecretStr | None = None

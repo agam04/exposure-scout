@@ -18,6 +18,7 @@ from scout.edgar.companies import company_index
 from scout.guardrails.budget import IpRateLimiter
 from scout.guardrails.input import validate_company, validate_question
 from scout.web import queries
+from scout.web.auth import is_admin
 from scout.web.templating import templates
 
 router = APIRouter()
@@ -122,18 +123,19 @@ def _ctx(run_id: str) -> dict[str, Any]:
         "tokens": meta.get("tokens"),
         "events": queries.guardrail_events(run_id),
         "revisions": queries.plan_revisions(run_id),
+        "memory": meta.get("memory") or {},
         "original_plan": (meta.get("original_plan") or {}).get("sub_questions", []),
     }
 
 
 @router.get("/runs/{run_id}", response_class=HTMLResponse)
 def run_page(request: Request, run_id: str) -> HTMLResponse:
-    return templates.TemplateResponse(request, "run.html", _ctx(run_id))
+    return templates.TemplateResponse(request, "run.html", {**_ctx(run_id), "admin": is_admin(request)})
 
 
 @router.get("/runs/{run_id}/panels", response_class=HTMLResponse)
 def run_panels(request: Request, run_id: str) -> HTMLResponse:
-    return templates.TemplateResponse(request, "_panels.html", _ctx(run_id))
+    return templates.TemplateResponse(request, "_panels.html", {**_ctx(run_id), "admin": is_admin(request)})
 
 
 @router.get("/runs", response_class=HTMLResponse)

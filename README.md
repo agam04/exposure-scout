@@ -30,15 +30,15 @@ GCP_PROJECT=<project> ./deploy/deploy.sh
 |---|---|---|---|---|
 | Advanced Feature 1 | Agentic RAG with iterative retrieval | scout/agent/research.py (L89-L311) | `research subgraph, SecClient` | Keyword queries refined over up to N rounds; code-verified quotes |
 | Advanced Feature 2 | Multi-step planning with self-correction | scout/agent/planning.py (L18-L92) | `plan / check_plan / revise_plan` | Revisions stored with trigger, before, after |
-| Advanced Feature 3 | Long-term memory, cross-session | MISSING | `load_memory(), PostgresSaver` | Neon Postgres; deterministic recall, newest wins; survives redeploy |
+| Advanced Feature 3 | Long-term memory, cross-session | scout/memory/store.py (L19-L93) | `load_memory(), PostgresSaver` | Neon Postgres; deterministic recall, newest wins; survives redeploy |
 | Advanced Feature 4 | HITL approvals | MISSING | `approval_gate (interrupt)` | Web UI approval card; resumes after restart |
-| Guardrail 1 | Evidence verification | scout/agent/verify.py (L26-L218) | `verify_candidates()` | Exact substring, date window, CIK resolution |
+| Guardrail 1 | Evidence verification | scout/agent/verify.py (L26-L220) | `verify_candidates()` | Exact substring, date window, CIK resolution |
 | Guardrail 2 | Untrusted-content isolation | scout/guardrails/injection.py (L17-L89) | `wrap_untrusted(), detect_injection()` | Flagged passages excluded; schema-validated outputs |
 | Guardrail 3 | Network allowlist + SEC rate limit | scout/edgar/client.py (L23-L168) | `SecClient` | Only sec.gov hosts; token bucket, timeouts, backoff |
 | Guardrail 4 | Permission scoping | MISSING | `read-only role, approval endpoint` | Agent cannot write or approve |
 | Guardrail 5 | Budget and rate limits | scout/guardrails/budget.py (L11-L67) | `BudgetGuard, rate limiter` | Per-run caps; per-IP limits |
 | Guardrail 6 | Input validation | scout/guardrails/input.py (L11-L55) | `request models` | Length, characters, company resolution |
-| Guardrail 7 | Memory write sanitization | MISSING | `save_correction()` | Structured fields; note wrapped as data |
+| Guardrail 7 | Memory write sanitization | scout/memory/store.py (L96-L166) | `save_correction()` | Structured fields; note wrapped as data |
 | Adversarial Evals | 4 real prompt injection tests | MISSING | `run_attacks.py` | Guardrails off/on traces |
 | Evaluation Harness | Custom harness: quality, memory, ops, cost | MISSING | `evals/harness.py` | P/R vs gold, agent vs single-shot, memory pass rate, error rate, tokens |
 | Deployment / Persistence | Cloud Run + Neon Postgres | Dockerfile (L1-L22)<br>deploy/deploy.sh (L4-L47) | `Dockerfile, deploy/deploy.sh` | State survives restarts and redeploys |

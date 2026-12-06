@@ -58,6 +58,7 @@ def main() -> int:
             ("scout_writer", "DATABASE_URL_WRITER"),
             ("scout_agent_ro", "DATABASE_URL_AGENT_RO"),
             ("scout_log", "DATABASE_URL_LOG"),  # append-only: INSERT on cache/log tables
+            ("scout_ckpt", "DATABASE_URL_CKPT"),  # LangGraph checkpoint tables only
         )
         for role, key in roles:
             exists = c.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,)).fetchone()
@@ -72,9 +73,9 @@ def main() -> int:
 
     owner_scout = url_for(owner, urlsplit(owner).username or "", urlsplit(owner).password or "", DB)
     with psycopg.connect(owner_scout, autocommit=True, connect_timeout=15) as c:
-        c.execute(f"GRANT CONNECT ON DATABASE {DB} TO scout_writer, scout_agent_ro, scout_log")
+        c.execute(f"GRANT CONNECT ON DATABASE {DB} TO scout_writer, scout_agent_ro, scout_log, scout_ckpt")
         c.execute("GRANT USAGE, CREATE ON SCHEMA public TO scout_writer")
-        c.execute("GRANT USAGE ON SCHEMA public TO scout_agent_ro, scout_log")
+        c.execute("GRANT USAGE ON SCHEMA public TO scout_agent_ro, scout_log, scout_ckpt")
         c.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
 
     # The writer sets default privileges itself, so every table it creates is readable by the agent.

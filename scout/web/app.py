@@ -13,7 +13,7 @@ from scout import db
 from scout.config import get_settings
 from scout.guardrails import events
 from scout.logging import setup_logging
-from scout.web import debug, runs
+from scout.web import debug, memory, runs
 
 HERE = Path(__file__).resolve().parent
 
@@ -22,6 +22,7 @@ app = FastAPI(title="Exposure Scout", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 app.include_router(debug.router)
 app.include_router(runs.router)
+app.include_router(memory.router)
 
 if get_settings().database_url_log is not None:
     events.set_default_sink(events.DbSink())

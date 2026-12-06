@@ -16,12 +16,17 @@ import psycopg
 from scout.config import get_settings
 
 MIGRATIONS = Path(__file__).resolve().parent.parent / "migrations"
-Role = Literal["ro", "writer", "log"]
+Role = Literal["ro", "writer", "log", "ckpt"]
 
 
 def dsn(role: Role) -> str:
     s = get_settings()
-    secret = {"ro": s.database_url_agent_ro, "writer": s.database_url_writer, "log": s.database_url_log}[role]
+    secret = {
+        "ro": s.database_url_agent_ro,
+        "writer": s.database_url_writer,
+        "log": s.database_url_log,
+        "ckpt": s.database_url_ckpt,
+    }[role]
     if secret is None:
         raise RuntimeError(f"no database URL configured for role {role}")
     return secret.get_secret_value()
@@ -52,3 +57,21 @@ def migrate(conninfo: str) -> list[str]:
                 conn.execute("INSERT INTO schema_migrations (name) VALUES (%s)", (path.name,))
             applied.append(path.name)
     return applied
+
+
+CHECKPOINT_TABLES = ("checkpoint_migrations", "checkpoints", "checkpoint_blobs", "checkpoint_writes")
+
+
+async def setup_checkpointer(writer_url: str) -> None:
+    """Create LangGraph's checkpoint tables as the writer (owner), then give scout_ckpt access to
+    those tables only. Idempotent."""
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+    async with AsyncPostgresSaver.from_conn_string(writer_url) as saver:
+        await saver.setup()
+    async with await psycopg.AsyncConnection.connect(writer_url, autocommit=True) as conn:
+        cur = await conn.execute("SELECT 1 FROM pg_roles WHERE rolname = 'scout_ckpt'")
+        if await cur.fetchone():
+            await conn.execute(
+                "GRANT SELECT, INSERT, UPDATE, DELETE ON " + ", ".join(CHECKPOINT_TABLES) + " TO scout_ckpt"
+            )

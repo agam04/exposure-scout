@@ -34,3 +34,7 @@ ol.rounds li { margin-bottom:.8rem; }
 .revision { border-left:3px solid var(--warn); padding-left:.8rem; margin:1rem 0; }
 .revision .marker { font-weight:600; color:var(--warn); }
 .ba { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.memory-badge { border:1px solid var(--accent); border-radius:6px; padding:.5rem .7rem; margin:.5rem 0 1rem; }
+form.correct { display:flex; gap:.3rem; flex-wrap:wrap; margin-top:.4rem; }
+form.correct button, form.inline button { padding:.2rem .6rem; font-size:.85rem; }
+form.correct input, form.correct select, form.inline input { font:inherit; font-size:.85rem; }

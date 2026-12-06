@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 from pydantic import BaseModel
 
-from scout.llm.nim import Result
+from scout.llm.nim import LlmError, Result
 
 FAKE_DOCS: dict[str, str] = {}
 
@@ -57,8 +57,10 @@ class ScriptedLLM:
 
     async def structured(self, node, messages, schema, *, run_id=None, model=None, mode=None):  # type: ignore[no-untyped-def]
         self.seen.append((node, messages))
-        out = self.script[node].pop(0) if self.script.get(node) else {}
-        value = schema.model_validate(out)
+        if not self.script.get(node):
+            # Same failure the real client raises when a reply does not fit the schema.
+            raise LlmError("schema", "fake", msg=f"no scripted reply for {node}")
+        value = schema.model_validate(self.script[node].pop(0))
         assert isinstance(value, BaseModel)
         return Result(value, "fake", False, 100, 20, 1, False)
 

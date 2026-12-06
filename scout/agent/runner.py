@@ -17,9 +17,11 @@ from scout.edgar.client import SecClient
 from scout.edgar.companies import Company, company_index
 from scout.edgar.fetch import PostgresCache
 from scout.llm.nim import LlmError, NimClient
+from scout.memory.store import DbMemory
 
 log = logging.getLogger("scout.runner")
 _deps: Deps | None = None
+_saver: Any = None
 _sec: SecClient | None = None
 _tasks: set[asyncio.Task[dict[str, Any]]] = set()
 
@@ -29,6 +31,27 @@ def sec() -> SecClient:
     if _sec is None:
         _sec = SecClient()
     return _sec
+
+
+async def checkpointer() -> Any:
+    """F3/F4: LangGraph checkpoints in Neon (scout_ckpt role), so a paused or interrupted run survives a
+    container restart. One pool per process."""
+    global _saver
+    if _saver is None:
+        from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+        from psycopg.rows import dict_row
+        from psycopg_pool import AsyncConnectionPool
+
+        pool: AsyncConnectionPool[Any] = AsyncConnectionPool(
+            db.dsn("ckpt"),
+            min_size=1,
+            max_size=4,
+            open=False,
+            kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+        )
+        await pool.open()
+        _saver = AsyncPostgresSaver(pool)  # tables are created by scripts/migrate.py, not at runtime
+    return _saver
 
 
 async def get_deps() -> Deps:
@@ -44,6 +67,7 @@ async def get_deps() -> Deps:
             recorder=DbRecorder(),
             revisions=DbRevisions(),
             store=DbStore(),
+            memory=DbMemory(),
             guardrails_on=s.scout_guardrails == "on",
         )
     return _deps
@@ -72,7 +96,7 @@ async def execute(run_id: str, question: str, target: Company, window: tuple[dat
     set_status(run_id, "running")
     try:
         deps = await get_deps()
-        graph = build_graph(deps)
+        graph = build_graph(deps, checkpointer=await checkpointer())
         out: dict[str, Any] = await graph.ainvoke(
             {
                 "run_id": run_id,
@@ -81,7 +105,8 @@ async def execute(run_id: str, question: str, target: Company, window: tuple[dat
                 "window": [window[0].isoformat(), window[1].isoformat()],
                 "forms": ["10-K", "10-Q", "20-F"],
                 "mode": mode,
-            }
+            },
+            config={"configurable": {"thread_id": run_id}},
         )
         set_status(run_id, "budget_exceeded" if out.get("budget_exceeded") else "done")
         return out

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin · Exposure Scout{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% if admin %}
+<p>You are signed in as admin on this browser. Corrections, watchlist changes and approvals are enabled.</p>
+<form method="post" action="/admin/logout"><button type="submit">Sign out</button></form>
+{% else %}
+<p>Corrections, watchlist changes and approvals need the admin token.</p>
+{% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="/admin" class="ask">
+  <label>Admin token <input name="token" type="password" autocomplete="current-password" required></label>
+  <button type="submit">Sign in</button>
+</form>
+{% endif %}
+{% endblock %}

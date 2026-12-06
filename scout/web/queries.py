@@ -59,3 +59,27 @@ def guardrail_events(run_id: str) -> list[dict[str, Any]]:
         " WHERE run_id = %s ORDER BY created_at",
         (run_id,),
     )
+
+
+def watchlist() -> list[dict[str, Any]]:
+    return _rows("SELECT id, created_at, target_cik, target_name, note FROM watchlist ORDER BY created_at DESC")
+
+
+def corrections(limit: int = 100) -> list[dict[str, Any]]:
+    """All corrections newest first. `active` marks the newest one per (target, counterparty, relationship):
+    the one recall uses. Older ones are shown as superseded."""
+    return _rows(
+        "SELECT c.*, (row_number() OVER (PARTITION BY target_cik, counterparty_key, relationship_type"
+        " ORDER BY created_at DESC, id DESC) = 1) AS active"
+        " FROM corrections c ORDER BY created_at DESC LIMIT %s",
+        (limit,),
+    )
+
+
+def recent_reports(limit: int = 20) -> list[dict[str, Any]]:
+    return _rows(
+        "SELECT r.id, r.created_at, r.run_id, r.target_name, r.status, r.summary, count(f.id) AS n_findings"
+        " FROM reports r LEFT JOIN findings f ON f.report_id = r.id GROUP BY r.id"
+        " ORDER BY r.created_at DESC LIMIT %s",
+        (limit,),
+    )

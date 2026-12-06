@@ -6,6 +6,7 @@ C4 adds load_memory, C5 the approval gate."""
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any, Literal, TypedDict
 
@@ -42,6 +43,7 @@ class RunState(TypedDict, total=False):
     triggers: list[dict[str, Any]]
     budget_exceeded: bool
     suppressed: list[list[str]]
+    memory: dict[str, Any]
     findings: list[dict[str, Any]]
     seen_keys: list[list[str]]
     tokens: int
@@ -96,6 +98,24 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             "findings": [],
         }
 
+    async def load_memory(state: RunState) -> dict[str, Any]:
+        """F3: deterministic SQL recall by target CIK. single_shot (the ablation baseline) skips it."""
+        if state.get("mode") == "single_shot":
+            return {"memory": {}, "suppressed": []}
+        mem = deps.memory.recall(state["target"]["cik"])
+        plain = json.loads(
+            json.dumps(
+                {
+                    "corrections": mem.corrections,
+                    "reports": mem.reports,
+                    "watchlist": mem.watchlist,
+                    "applied_memory_ids": mem.ids(),
+                },
+                default=str,
+            )
+        )
+        return {"memory": plain, "suppressed": mem.suppressed()}
+
     async def plan(state: RunState) -> dict[str, Any]:
         names = state["target_names"]
         if state.get("mode") == "single_shot":
@@ -113,6 +133,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
                             state["target"],
                             names,
                             (state["window"][0], state["window"][1]),
+                            prompts.memory_block(state.get("memory", {})),
                         ),
                     },
                 ],
@@ -192,6 +213,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
                     "companies": sorted({f["exposed_company"] for f in new}),
                     "unresolved": sum(1 for f in new if f["exposed_status"] == "unresolved"),
                     "correction_drops": sum(1 for d in drops if d["reason"] == "memory_correction"),
+                    "correction_keys": _count_keys(drops),
                     "checked": False,
                 }
             )
@@ -319,6 +341,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             "research": state.get("research", []),
             "tokens": state.get("tokens", 0),
             "errors": state.get("errors", []),
+            "memory": memory_used(state),
         }
         report_id = deps.store.save(
             state["run_id"], state["target"], state["report"]["summary"], state.get("findings", []), meta
@@ -334,7 +357,9 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
     g.add_node("synthesize", synthesize)
     g.add_node("persist", persist)
     g.add_edge(START, "intake")
-    g.add_edge("intake", "plan")
+    g.add_node("load_memory", load_memory)
+    g.add_edge("intake", "load_memory")
+    g.add_edge("load_memory", "plan")
     g.add_edge("plan", "research")
     g.add_edge("research", "check_plan")
     g.add_conditional_edges("check_plan", after_check, ["revise_plan", "synthesize"])
@@ -359,3 +384,41 @@ def _brief(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
         }
         for r in results
     ]
+
+
+def memory_used(state: RunState) -> dict[str, Any]:
+    """For the "Used memory" badge: what was recalled, and which corrections actually suppressed a finding."""
+    mem = state.get("memory") or {}
+    fired: dict[str, int] = {}
+    for r in state.get("research", []):
+        for key, n in (r.get("correction_keys") or {}).items():
+            fired[key] = fired.get(key, 0) + n
+    corrections = []
+    for c in mem.get("corrections", []):
+        corrections.append(
+            {
+                "id": c["id"],
+                "counterparty": c["counterparty"],
+                "relationship_type": c["relationship_type"],
+                "verdict": c["verdict"],
+                "created_at": c["created_at"],
+                "suppressed": fired.get(c["counterparty_key"], 0) if c["verdict"] == "wrong" else 0,
+            }
+        )
+    return {
+        "applied_memory_ids": mem.get("applied_memory_ids", {}),
+        "corrections": corrections,
+        "reports": [
+            {"id": r["id"], "created_at": r["created_at"], "status": r["status"], "n_findings": r["n_findings"]}
+            for r in mem.get("reports", [])
+        ],
+        "watchlist": mem.get("watchlist"),
+    }
+
+
+def _count_keys(drops: list[dict[str, Any]]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for d in drops:
+        if d["reason"] == "memory_correction" and d.get("memory_key"):
+            out[d["memory_key"]] = out.get(d["memory_key"], 0) + 1
+    return out

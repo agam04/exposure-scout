@@ -16,6 +16,8 @@ from scout.edgar.client import SecClient
 from scout.edgar.companies import CompanyIndex
 from scout.edgar.fetch import FilingCache
 from scout.llm.nim import Mode, Node, Result
+from scout.memory.store import EmptyMemory
+from scout.memory.store import MemoryStore as Recall
 
 log = logging.getLogger("scout.agent")
 
@@ -144,4 +146,5 @@ class Deps:
     recorder: RoundRecorder = field(default_factory=MemoryRecorder)
     revisions: RevisionRecorder = field(default_factory=MemoryRevisions)
     store: ReportStore = field(default_factory=MemoryStore)
+    memory: Recall = field(default_factory=EmptyMemory)
     guardrails_on: bool = True

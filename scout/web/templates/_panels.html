@@ -10,6 +10,17 @@
 <section class="panel" id="report">
   <h2>Report</h2>
   {% if report %}
+    {% set mu = memory %}
+    {% if mu and (mu.corrections or mu.reports) %}
+    <div class="memory-badge" id="used-memory">
+      <strong>Used memory</strong>
+      {% for c in mu.corrections %}
+        <a href="/memory#c-{{ c.id }}" class="tag">correction {{ c.id[:8] }}</a> {{ c.counterparty }} as {{ c.relationship_type }} marked <strong>{{ c.verdict }}</strong>{% if c.suppressed %}: suppressed {{ c.suppressed }} candidate{{ "s" if c.suppressed != 1 }} this run{% endif %};
+      {% endfor %}
+      {% for r in mu.reports %}<a href="/memory#r-{{ r.id }}" class="tag">report {{ r.id[:8] }}</a> {% endfor %}
+      {% if mu.watchlist %}<span class="tag">on watchlist</span>{% endif %}
+    </div>
+    {% endif %}
     <p>{{ report.summary }}</p>
     {% if findings %}
     <table class="findings">
@@ -21,7 +32,15 @@
             {% if f.exposed_status != "resolved" %}<br><span class="tag">{{ f.exposed_status }}</span>{% endif %}</td>
         <td>{{ report.target_name }} is a <strong>{{ f.target_role }}</strong></td>
         <td><blockquote>{{ f.quote }}</blockquote></td>
-        <td><a href="{{ f.doc_url }}" target="_blank" rel="noopener">{{ f.form }} filed {{ f.filing_date | filed }}</a><br><span class="muted">{{ f.filer_name }} · {{ f.accession }}</span></td>
+        <td><a href="{{ f.doc_url }}" target="_blank" rel="noopener">{{ f.form }} filed {{ f.filing_date | filed }}</a><br><span class="muted">{{ f.filer_name }} · {{ f.accession }}</span>
+          {% if admin %}
+          <form method="post" action="/findings/{{ f.id }}/correction" class="correct">
+            <input type="hidden" name="back" value="{{ run.id }}">
+            <select name="verdict" aria-label="Verdict"><option value="wrong">Mark wrong</option><option value="right">Mark right</option></select>
+            <input name="note" maxlength="280" placeholder="note (optional)" aria-label="Note">
+            <button type="submit">Save</button>
+          </form>
+          {% endif %}</td>
       </tr>
       {% endfor %}
       </tbody>

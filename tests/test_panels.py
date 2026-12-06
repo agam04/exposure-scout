@@ -75,6 +75,28 @@ CTX = {
         }
     ],
     "events": [{"created_at": NOW, "rule": "G2", "action": "passage_excluded", "input_hash": "ab", "detail": {"p": 1}}],
+    "memory": {
+        "corrections": [
+            {
+                "id": "c0ffee00-0000-0000-0000-000000000000",
+                "counterparty": "ACME",
+                "relationship_type": "supplier",
+                "verdict": "wrong",
+                "created_at": "2026-12-05",
+                "suppressed": 1,
+            }
+        ],
+        "reports": [
+            {
+                "id": "abcdef00-0000-0000-0000-000000000000",
+                "created_at": "2026-12-04",
+                "status": "draft",
+                "n_findings": 2,
+            }
+        ],
+        "watchlist": None,
+    },
+    "admin": True,
 }
 
 

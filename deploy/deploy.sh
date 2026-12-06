@@ -16,7 +16,7 @@ IMAGE="${REGION}-docker.pkg.dev/${GCP_PROJECT}/${REPO}/${SERVICE}:${SHA}"
 # Cloud Run gives that task almost no CPU between requests. min-instances 0 keeps the cost small.
 # Secrets that exist in Secret Manager get mounted as env vars. Missing ones are skipped, so C0 can ship
 # before the DB and NIM key exist.
-SECRETS=(DATABASE_URL_AGENT_RO DATABASE_URL_WRITER DATABASE_URL_LOG NIM_API_KEY SCOUT_ADMIN_TOKEN SEC_USER_AGENT)
+SECRETS=(DATABASE_URL_AGENT_RO DATABASE_URL_WRITER DATABASE_URL_LOG DATABASE_URL_CKPT NIM_API_KEY SCOUT_ADMIN_TOKEN SEC_USER_AGENT)
 SECRET_FLAGS=()
 for s in "${SECRETS[@]}"; do
   if gcloud secrets describe "$s" --project "$GCP_PROJECT" >/dev/null 2>&1; then
