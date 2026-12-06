@@ -46,6 +46,7 @@ CTX = {
     "report": {"summary": "1 company disclosed a link.", "target_name": "TSMC"},
     "findings": [
         {
+            "id": "f1",
             "exposed_company": "GSI TECHNOLOGY INC",
             "exposed_cik": "0001126741",
             "exposed_status": "resolved",
@@ -112,6 +113,10 @@ def test_panels_render_every_section() -> None:
         "filed 2026-06-05",
         "G2 excluded 1 passage",
         "Taiwan Semiconductor",
+        "Used memory",
+        "correction c0ffee00",
+        "suppressed 1 candidate this run",
+        "/findings/f1/correction",
     ):
         assert needle in html, needle
 
@@ -128,6 +133,8 @@ def test_panels_render_empty_run() -> None:
         "events": [],
         "tokens": None,
         "active": True,
+        "memory": {},
+        "admin": False,
         "run": {**CTX["run"], "status": "running"},
     }
     html = templates.get_template("_panels.html").render(ctx)
