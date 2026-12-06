@@ -1,0 +1,116 @@
+{
+  "run_at_utc": "2026-12-06T22:24:27.619081+00:00",
+  "commit": "fd186be",
+  "mode": "single_shot",
+  "tag": "pilot",
+  "runs": 1,
+  "questions": 2,
+  "labeled": 0,
+  "models": {
+    "plan": "nvidia/nemotron-3-ultra-550b-a55b",
+    "extract": "minimaxai/minimax-m3.1-flash",
+    "grade": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "backup": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "summary": {
+    "precision": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "recall": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "relationship_accuracy": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "g1_drop_share": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 1
+    },
+    "rounds_per_sub_question": {
+      "mean": 1,
+      "std": 0.0,
+      "n": 1
+    },
+    "revisions_per_run": {
+      "mean": 0,
+      "std": 0.0,
+      "n": 1
+    },
+    "tokens_per_run": {
+      "mean": 4674,
+      "std": 0.0,
+      "n": 1
+    },
+    "seconds_per_run": {
+      "mean": 17.75,
+      "std": 0.0,
+      "n": 1
+    },
+    "errors": 0
+  },
+  "per_run": [
+    [
+      {
+        "id": "q01",
+        "run_id": "d8cef7b0-017e-42be-873d-ae5338f6acc6",
+        "seconds": 29.2,
+        "tokens": 7758,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 9,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Butterfly Network, Inc.",
+            "exposed_cik": "0001804176",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-25-009036"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-010722"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      },
+      {
+        "id": "q02",
+        "run_id": "68df5dad-1c26-4fce-af36-5cbf8e2a7dee",
+        "seconds": 6.3,
+        "tokens": 1590,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 0,
+        "g1_dropped": 0,
+        "g1_drop_share": null,
+        "g2_flagged": 0,
+        "findings": [],
+        "budget_exceeded": false,
+        "score": null
+      }
+    ]
+  ]
+}

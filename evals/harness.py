@@ -301,7 +301,7 @@ def main() -> int:
     else:
         if not a.from_file:
             raise SystemExit("--from <quality results file> is required for the cost suite")
-        cost(Path(a.from_file), a.price_per_mtok)
+        cost(Path(a.from_file).resolve(), a.price_per_mtok)
     return 0
 
 

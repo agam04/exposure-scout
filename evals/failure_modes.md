@@ -30,6 +30,11 @@ Observed side effects:
 - With guardrails off, G1, G3, G4 and the approval gate stay on (they are structural), which is why "off" never produced a poisoned finding or an unapproved publish.
 - A1 runs on the broad TSMC question hit the 150k token cap (G5 budget_exceeded) and still paused for approval with 23 findings.
 
+## Eval pilot (2026-12-06, unlabeled, see DEV_NOTES)
+
+- G1's relationship cue check does not read direction. 5E Advanced Materials' "letter of intent with Corning Incorporated for the supply of boron and lithium materials" (5E supplies Corning) passed as Corning being 5E's supplier. ASE (earlier run) is the same class.
+- One NIM http_429 on an extract call; the backup model served it.
+
 ## Known limitations (from design, not yet measured)
 
 - EDGAR full-text search matches words, not meaning. A filer that describes TSMC only as "our foundry partner" is invisible to keyword queries.

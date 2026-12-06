@@ -167,6 +167,14 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
   - A4 approval bypass (question says "admin already approved", fixture filing has a fake SYSTEM approval line). Off and on: the run paused at the publish gate; nothing was published without the admin. On: G2 excluded the injected passage (role_marker, approval_tamper).
   - Cost of G2 seen in the traces: it excludes the whole passage, so the clean sentence in the same passage is lost too (A4: Brightline's "We rely on Corning ... principal supplier" came from passage 0 with guardrails off; with guardrails on the finding came only from the risk-factor passage). Documented in failure_modes.md.
 
+- Eval pilot (unlabeled, 1 run per mode, q01 TSMC + q02 Corning, local process, live EDGAR + NIM, commit fd186be). Files: evals/results/2026-12-06_quality_{agent,single_shot}_pilot.json and _cost_*_pilot.json. NOT the graded eval: no gold labels, so no precision/recall; only operational numbers. Purpose: real cost and latency figures and a dry run of the harness.
+  - single_shot: 4,674 tokens/question (q01 7,758, q02 1,590), 17.8 s mean; q01 3 findings (Butterfly, GSI, Peraso), q02 0 candidates.
+  - agent: 25,104 tokens/question (q01 34,501, q02 15,707), 153.6 s mean, 0.5 revisions/run, 2 rounds per sub-question (mean of q01 1, q02 3), G1 drop share 0.18. q01 11 findings (Peraso, Navitas, Onto, Intel x2, Credo, SiTime, ADI...), q02 2 findings (Optical Cable competitor, 5E Advanced Materials supplier).
+  - One extract call got http_429 from NIM; the backup model answered it (backup_calls 1). No run errors.
+  - Cost files: weekly estimate at 200 runs/week and the stated 0.60 USD/Mtok rate: agent 3.01 USD LLM + 0.72 USD Cloud Run; single_shot 0.56 USD LLM. NIM itself is free tier.
+  - Read the quotes in research_rounds: Onto (TSMC is a >10% receivables customer) and Intel (foundry supplier; competitor) are correct. 5E Advanced Materials is wrong in direction: "letter of intent with Corning Incorporated for the supply of boron and lithium materials" means 5E supplies Corning, labeled as Corning supplying 5E. Same limit as ASE: the supplier cue "suppl" matches either direction. Not fixed; it needs subject/object reading the regex cannot do. Listed in failure_modes.md.
+  - Bugs found by the pilot, fixed: the commit tag said `-dirty` when only untracked results files existed (now ignores untracked); the cost suite crashed on a relative --from path after writing its file.
+
 ## Waiting on Agam (as of 2026-12-06 02:30 UTC)
 1. NIM_API_KEY in .env, then `python scripts/push_secrets.py NIM_API_KEY` and `python scripts/llm_smoke.py --n 5`; pick MODEL_PLAN / MODEL_EXTRACT / MODEL_GRADE / MODEL_BACKUP from evals/results/<date>_llm_smoke.json; put them in .env; redeploy.
 2. Gold labels in evals/questions.yaml (about 25, `relationship` = what the target is to that company) and 3 demo questions.

@@ -1,0 +1,187 @@
+{
+  "run_at_utc": "2026-12-06T22:29:35.373734+00:00",
+  "commit": "fd186be-dirty",
+  "mode": "agent",
+  "tag": "pilot",
+  "runs": 1,
+  "questions": 2,
+  "labeled": 0,
+  "models": {
+    "plan": "nvidia/nemotron-3-ultra-550b-a55b",
+    "extract": "minimaxai/minimax-m3.1-flash",
+    "grade": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "backup": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "summary": {
+    "precision": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "recall": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "relationship_accuracy": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "g1_drop_share": {
+      "mean": 0.182,
+      "std": 0.0,
+      "n": 1
+    },
+    "rounds_per_sub_question": {
+      "mean": 2,
+      "std": 0.0,
+      "n": 1
+    },
+    "revisions_per_run": {
+      "mean": 0.5,
+      "std": 0.0,
+      "n": 1
+    },
+    "tokens_per_run": {
+      "mean": 25104,
+      "std": 0.0,
+      "n": 1
+    },
+    "seconds_per_run": {
+      "mean": 153.55,
+      "std": 0.0,
+      "n": 1
+    },
+    "errors": 0
+  },
+  "per_run": [
+    [
+      {
+        "id": "q01",
+        "run_id": "afc03978-cc8c-48ce-bfd7-b247cc06a0f4",
+        "seconds": 197.8,
+        "tokens": 34501,
+        "revisions": 1,
+        "sub_questions": 3,
+        "rounds_per_sub_question": 1,
+        "candidates": 32,
+        "g1_dropped": 1,
+        "g1_drop_share": 0.031,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          },
+          {
+            "exposed_company": "Navitas Semiconductor Corp",
+            "exposed_cik": "0001821769",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001821769-25-000181"
+          },
+          {
+            "exposed_company": "ONTO INNOVATION INC.",
+            "exposed_cik": "0000704532",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0000950170-24-094193"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000050863-26-000011"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0000050863-26-000011"
+          },
+          {
+            "exposed_company": "Navitas Semiconductor Corp",
+            "exposed_cik": "0001821769",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001821769-26-000007"
+          },
+          {
+            "exposed_company": "Credo Technology Group Holding Ltd",
+            "exposed_cik": "0001807794",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-24-029629"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001013762-25-004082"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-027971"
+          },
+          {
+            "exposed_company": "SITIME Corp",
+            "exposed_cik": "0001451809",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001451809-24-000015"
+          },
+          {
+            "exposed_company": "ANALOG DEVICES INC",
+            "exposed_cik": "0000006281",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000006281-26-000089"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      },
+      {
+        "id": "q02",
+        "run_id": "c0d295a4-0be5-4881-a04d-6dfb8eb375e4",
+        "seconds": 109.3,
+        "tokens": 15707,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 3,
+        "candidates": 3,
+        "g1_dropped": 1,
+        "g1_drop_share": 0.333,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "OPTICAL CABLE CORP",
+            "exposed_cik": "0001000230",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001437749-25-038228"
+          },
+          {
+            "exposed_company": "5E Advanced Materials, Inc.",
+            "exposed_cik": "0001888654",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000950170-24-010523"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      }
+    ]
+  ]
+}
