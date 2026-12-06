@@ -25,7 +25,9 @@ def sec() -> SecClient:
 
 
 def _err(e: SecError) -> HTTPException:
-    return HTTPException(status_code=502, detail=e.as_dict())
+    # A URL we refuse is the caller's mistake (400). Only SEC-side failures are a bad gateway (502).
+    client_side = e.kind in ("bad_doc_url", "not_allowed", "fixture_missing")
+    return HTTPException(status_code=400 if client_side else 502, detail=e.as_dict())
 
 
 @router.get("/search")

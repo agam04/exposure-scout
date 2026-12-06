@@ -29,6 +29,6 @@ def test_debug_fetch_rejects_non_archive_url(monkeypatch) -> None:  # type: igno
     get_settings.cache_clear()
     try:
         r = client.get("/debug/edgar/fetch?url=https://evil.example/x", headers={"X-Admin-Token": "right-token"})
-        assert r.status_code == 502 and r.json()["detail"]["kind"] == "bad_doc_url"
+        assert r.status_code == 400 and r.json()["detail"]["kind"] == "bad_doc_url"
     finally:
         get_settings.cache_clear()

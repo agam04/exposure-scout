@@ -1,0 +1,39 @@
+{
+  "run_at_utc": "2026-12-06T02:20:35.368580+00:00",
+  "commit": "f90f1ec-dirty",
+  "window": {
+    "since": "2026-12-04T18:45:00Z",
+    "until": "2026-12-06T02:20:33Z"
+  },
+  "requests": 43,
+  "status_classes": {
+    "2xx": 28,
+    "4xx": 6,
+    "3xx": 4,
+    "5xx": 5
+  },
+  "error_rate_5xx": 0.1163,
+  "rate_4xx": 0.1395,
+  "timeouts": 0,
+  "latency_s": {
+    "p50": 0.144,
+    "p95": 0.691,
+    "max": 1.175141274
+  },
+  "non_2xx_by_status_and_path": {
+    "500 /": 3,
+    "409 /runs/8d5a298b-24b8-45f8-a6b7-34031a5f6188/approval": 1,
+    "401 /runs/8d5a298b-24b8-45f8-a6b7-34031a5f6188/approval": 1,
+    "401 /watchlist": 1,
+    "401 /admin": 1,
+    "400 /runs": 1,
+    "502 /debug/edgar/fetch": 1,
+    "401 /debug/edgar/search": 1,
+    "500 /static/app.css": 1
+  },
+  "app_error_logs": {
+    "text: Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl": 4,
+    "scout.runner: run failed": 1
+  },
+  "note": "4xx include deliberate guardrail and auth refusals made while verifying deploys; see failure_modes.md"
+}
