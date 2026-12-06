@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     model_extract: str = ""
     model_grade: str = ""
     model_backup: str = ""
+    nim_structured_mode: Literal["nvext", "response_format", "prompt"] = "nvext"
+    llm_timeout_s: float = 90.0
+    llm_temperature: float = 0.1
+    llm_max_output_tokens: int = 2048
 
     # SEC fair access: real name + contact in the User-Agent.
     sec_user_agent: str = ""

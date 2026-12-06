@@ -28,7 +28,33 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 - Mostly AI-written: everything under scout/, tests/, deploy/, migrations/, Makefile, pyproject.toml, Dockerfile, .github/.
 - Open design point for C5: llm_calls, guardrail_events and the filing cache are writes that happen during agent nodes, which run as the read-only role. Options: a narrow append-only telemetry role, or route those writes through a small writer-side logger. Decide before C5.
 
+### C1 EDGAR client + LLM smoke check (2026-12-05, EDGAR half done; LLM half waiting on NIM_API_KEY)
+- Decision (Agam, 2026-12-04): third DB role `scout_log`, INSERT only on filing_cache, llm_calls, guardrail_events. The agent process never holds a credential that can rewrite reports, corrections or approvals.
+- Changed:
+  - migrations/0002_c1_cache_logs.sql: filing_cache (PK accession+doc_url, sections/passages jsonb), llm_calls, guardrail_events. scripts/setup_neon.py now also creates scout_log; DATABASE_URL_LOG added to .env and Secret Manager.
+  - scout/edgar/client.py SecClient (G3): https + {efts.sec.gov, www.sec.gov} only, redirects followed by hand and re-checked, fixture:// only when SCOUT_FIXTURES=on and SCOUT_ENV=local, token bucket (min(SEC_MAX_RPS, 8)/s), 20s timeout (5s connect), 4 attempts with exponential backoff + jitter on 429/5xx/timeouts, Retry-After honored, structured SecError(kind, url, status, attempts).
+  - scout/edgar/search.py search_edgar: efts params q/forms/dateRange/startdt/enddt, dedupe by (accession, file), filing window re-enforced client side.
+  - scout/edgar/sections.py: stdlib HTMLParser to text (0.08s on a 2.9 MB 10-K), one whitespace rule (normalize_ws) shared with G1, Item 1/1A/7 for 10-K (20-F and 10-Q maps too), concentration-note windows, passages ~1500 chars with exact offsets.
+  - scout/edgar/fetch.py fetch_sections + PostgresCache (read via scout_agent_ro, insert via scout_log).
+  - scout/edgar/companies.py: company_tickers.json index, resolve by ticker / small alias table / exact normalized name with a single CIK. No fuzzy match: ambiguous or unknown stays unresolved.
+  - scout/guardrails/events.py: guardrail_events sink (DB via scout_log + JSON log). Input is stored only as a 16-char sha256 prefix.
+  - scout/web/auth.py (admin token, hmac.compare_digest, failed attempts logged as G4) and scout/web/debug.py (/debug/edgar/search, /fetch, /resolve).
+  - scout/llm/nim.py NimClient: per-node model config, backup model only on 429/5xx/timeout/transport (not on 4xx or schema errors), schema sent as nvext.guided_json or response_format json_schema (NIM_STRUCTURED_MODE), pydantic validation always, one repair try, every attempt logged to llm_calls (no prompt or reply text logged).
+  - scout/agent/schemas.py: Candidate/Extraction schema (used by the smoke check and C2).
+  - scripts/llm_smoke.py: N calls per model x mode on real TSMC passages from GSI Technology's 10-K; writes evals/results/<date>_llm_smoke.json (parse ok, first-try ok, p50 latency, exact-quote rate).
+- Verified locally: make check: 54 passed, 4 skipped (DB tests need a URL). Role tests against Neon (TEST_URL_* set): 3 passed. Probes on Neon: scout_log INSERT allowed; SELECT/UPDATE/DELETE and INSERT into app_meta denied; scout_agent_ro SELECT allowed, INSERT denied.
+- Verified live (laptop): `python -m scout.edgar.cli search "TSMC" --forms 10-K` total=33 over the last 365 days. fetch of GSI 10-K: 3 sections, 165 passages, first fetch 1.5s, second 0.6s from cache (cached=True). resolve Corning -> GLW CIK 0000024741, TSMC -> TSM, Samsung -> unresolved.
+- Verified on Cloud Run (commit 311fb67, 2026-12-06 01:43 UTC): /debug/edgar/search without token 401 (and a G4 guardrail_events row appeared in Neon, written by scout_log); with token total 33; /fetch Ambiq 10-K 393,962 chars, 3 sections, 223 passages in 1.31s, second call cached=True in 0.59s; /resolve Corning -> GLW; /fetch with https://evil.example/x -> 502 bad_doc_url.
+- Bugs and fixes:
+  - Intel's 10-K has Item headings only in a cross-reference index at the end, so the parser picked a 226-char "mdna" slice. Fix: if found items cover < 15% of the text, keep the whole document (capped at 700k chars) as one "document" section.
+  - TokenBucket could spin forever with a fake clock: tokens stuck at 0.9999999 after float rounding. Fix: 1e-9 tolerance and a 1 ms minimum sleep. Found by the rate-limit test hanging.
+- NIM structured output: docs for self-hosted NIM recommend nvext.guided_json; VLM NIM docs show response_format json_schema. Not confirmed for the hosted integrate.api.nvidia.com endpoint, so the client supports both and the smoke check measures both. Sources: https://docs.nvidia.com/nim/large-language-models/latest/structured-generation.html , https://docs.nvidia.com/nim/vision-language-models/1.3.1/structured-generation.html
+- Hosted model list (GET /v1/models, no key needed, 2026-12-05): 32 ids. Smoke candidates: nvidia/nemotron-3.5-super-vl-120b-a12b, nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3-ultra-550b-a55b, mistralai/mistral-large-4-1t-a52b, z-ai/glm-5.3-flash, minimaxai/minimax-m3.1-flash, moonshotai/kimi-k3.1-pro.
+- NOT done yet: the smoke check has not run (NIM_API_KEY is empty), so there are no parse-rate or latency numbers and no model pick. C1 is not closed until Agam picks models from evals/results/<date>_llm_smoke.json.
+- Mostly AI-written: all files above.
+
 ## LLM smoke check (C1)
+Not run yet: waiting on NIM_API_KEY. Command: `python scripts/llm_smoke.py --n 5` (writes evals/results/<date>_llm_smoke.json).
 
 ## External code and docs adapted
 <!-- URL, file, one-line reason. Must match the "# Adapted from" comments in code. -->
