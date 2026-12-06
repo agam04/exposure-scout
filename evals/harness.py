@@ -52,6 +52,7 @@ def load_questions(path: Path) -> list[dict[str, Any]]:
     return [q for q in data.get("questions", []) if q.get("target")]
 
 
+# CAPMAP:EVAL:start
 def key(cik: str | None, name: str) -> str:
     return (cik or "").lstrip("0") or norm_name(name)
 
@@ -277,6 +278,9 @@ def cost(results_file: Path, price_per_mtok: float) -> Path:
     print(json.dumps({"tokens_per_run": round(per_run), "by_node": by_node, "weekly_estimate": weekly}, indent=2))
     print("wrote", out.relative_to(ROOT))
     return out
+
+
+# CAPMAP:EVAL:end
 
 
 def main() -> int:

@@ -106,6 +106,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             "findings": [],
         }
 
+    # CAPMAP:F3:start
     async def load_memory(state: RunState) -> dict[str, Any]:
         """F3: deterministic SQL recall by target CIK. single_shot (the ablation baseline) skips it."""
         if state.get("mode") == "single_shot":
@@ -123,6 +124,8 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             )
         )
         return {"memory": plain, "suppressed": mem.suppressed()}
+
+    # CAPMAP:F3:end
 
     async def plan(state: RunState) -> dict[str, Any]:
         names = state["target_names"]
@@ -237,6 +240,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             "budget_exceeded": over,
         }
 
+    # CAPMAP:F2:start
     async def check_plan(state: RunState) -> dict[str, Any]:
         """Code checks first. The LLM judge only runs when no code trigger fired."""
         if state.get("mode") == "single_shot" or state.get("budget_exceeded"):
@@ -320,6 +324,8 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
     def after_revise(state: RunState) -> Literal["research", "synthesize"]:
         pending = [sq for sq in state["plan"]["sub_questions"] if sq["id"] not in state.get("done_sq", [])]
         return "research" if pending else "synthesize"
+
+    # CAPMAP:F2:end
 
     async def synthesize(state: RunState) -> dict[str, Any]:
         # Built ONLY from verified findings. No LLM here, so nothing unverified can be added.

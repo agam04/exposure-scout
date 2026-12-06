@@ -16,6 +16,8 @@ import psycopg
 from scout.config import get_settings
 
 MIGRATIONS = Path(__file__).resolve().parent.parent / "migrations"
+
+# CAPMAP:G4:start
 Role = Literal["ro", "writer", "log", "ckpt"]
 
 
@@ -38,6 +40,9 @@ def connect(role: Role) -> Iterator[psycopg.Connection[tuple[object, ...]]]:
         if role == "ro":
             conn.read_only = True
         yield conn
+
+
+# CAPMAP:G4:end
 
 
 def migrate(conninfo: str) -> list[str]:

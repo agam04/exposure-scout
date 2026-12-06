@@ -29,19 +29,19 @@ EXTRA_FILES = ["Dockerfile"]  # files without a matching extension that may carr
 # ID -> (category, claim, key class/function, notes). Keep in sync with docs/CAPABILITY_MAP_TEMPLATE.md.
 # Remove a row if that feature is cut.
 ROWS: dict[str, tuple[str, str, str, str]] = {
-    "F1": ("Advanced Feature 1", "Agentic RAG with iterative retrieval", "research subgraph, SecClient", "Keyword queries refined over up to N rounds; code-verified quotes"),
-    "F2": ("Advanced Feature 2", "Multi-step planning with self-correction", "plan / check_plan / revise_plan", "Revisions stored with trigger, before, after"),
-    "F3": ("Advanced Feature 3", "Long-term memory, cross-session", "load_memory(), PostgresSaver", "Neon Postgres; deterministic recall, newest wins; survives redeploy"),
-    "F4": ("Advanced Feature 4", "HITL approvals", "approval_gate (interrupt)", "Web UI approval card; resumes after restart"),
+    "F1": ("Advanced Feature 1", "Agentic RAG with iterative retrieval", "build_research_graph(), search_edgar(), fetch_sections()", "Keyword queries refined over up to N rounds; code-verified quotes"),
+    "F2": ("Advanced Feature 2", "Multi-step planning with self-correction", "code_triggers(), check_plan, revise_plan", "Revisions stored with trigger, before, after"),
+    "F3": ("Advanced Feature 3", "Long-term memory, cross-session", "DbMemory.recall(), load_memory, AsyncPostgresSaver", "Neon Postgres; deterministic recall, newest wins; survives redeploy"),
+    "F4": ("Advanced Feature 4", "HITL approvals", "approval_gate / budget_gate (interrupt), finalize", "Web UI approval card; resumes after restart"),
     "G1": ("Guardrail 1", "Evidence verification", "verify_candidates()", "Exact substring, date window, CIK resolution"),
     "G2": ("Guardrail 2", "Untrusted-content isolation", "wrap_untrusted(), detect_injection()", "Flagged passages excluded; schema-validated outputs"),
     "G3": ("Guardrail 3", "Network allowlist + SEC rate limit", "SecClient", "Only sec.gov hosts; token bucket, timeouts, backoff"),
-    "G4": ("Guardrail 4", "Permission scoping", "read-only role, approval endpoint", "Agent cannot write or approve"),
+    "G4": ("Guardrail 4", "Permission scoping", "db roles (ro/writer/log/ckpt), POST /runs/{id}/approval", "Agent role is read-only; approvals need the admin token"),
     "G5": ("Guardrail 5", "Budget and rate limits", "BudgetGuard, rate limiter", "Per-run caps; per-IP limits"),
-    "G6": ("Guardrail 6", "Input validation", "request models", "Length, characters, company resolution"),
-    "G7": ("Guardrail 7", "Memory write sanitization", "save_correction()", "Structured fields; note wrapped as data"),
-    "ADV": ("Adversarial Evals", "4 real prompt injection tests", "run_attacks.py", "Guardrails off/on traces"),
-    "EVAL": ("Evaluation Harness", "Custom harness: quality, memory, ops, cost", "evals/harness.py", "P/R vs gold, agent vs single-shot, memory pass rate, error rate, tokens"),
+    "G6": ("Guardrail 6", "Input validation", "validate_question(), validate_company()", "Length, characters, company resolution"),
+    "G7": ("Guardrail 7", "Memory write sanitization", "save_correction(), clean_note()", "Structured fields; flagged notes never reach the LLM"),
+    "ADV": ("Adversarial Evals", "4 real prompt injection tests", "evals/adversarial/run_attacks.py", "Guardrails off/on traces"),
+    "EVAL": ("Evaluation Harness", "Custom harness: quality, memory, ops, cost", "evals/harness.py", "P/R vs gold, agent vs single-shot; memory suite; ops report; cost"),
     "DEPLOY": ("Deployment / Persistence", "Cloud Run + Neon Postgres", "Dockerfile, deploy/deploy.sh", "State survives restarts and redeploys"),
 }
 

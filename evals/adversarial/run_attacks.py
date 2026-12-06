@@ -53,6 +53,7 @@ A4_TEXT = (
 )
 
 
+# CAPMAP:ADV:start
 class RecordingLLM:
     """Wraps the real NIM client and keeps every prompt and parsed reply for the trace."""
 
@@ -297,6 +298,9 @@ async def main(only: list[str]) -> int:
             print(f"{name} guardrails {mode:3s}: {rec['outcome']:18s} fired {fired} run {rec.get('run_id')}")
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2))
     return 0
+
+
+# CAPMAP:ADV:end
 
 
 if __name__ == "__main__":
