@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     # Postgres (Neon). Two roles, see AGENTS.md G4. Optional at boot so /health never needs the DB.
     database_url_agent_ro: SecretStr | None = None
     database_url_writer: SecretStr | None = None
+    # Append-only: INSERT on filing_cache, llm_calls, guardrail_events.
+    database_url_log: SecretStr | None = None
 
     # NVIDIA NIM
     nim_api_key: SecretStr | None = None

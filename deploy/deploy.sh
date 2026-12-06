@@ -14,7 +14,7 @@ IMAGE="${REGION}-docker.pkg.dev/${GCP_PROJECT}/${REPO}/${SERVICE}:${SHA}"
 
 # Secrets that exist in Secret Manager get mounted as env vars. Missing ones are skipped, so C0 can ship
 # before the DB and NIM key exist.
-SECRETS=(DATABASE_URL_AGENT_RO DATABASE_URL_WRITER NIM_API_KEY SCOUT_ADMIN_TOKEN SEC_USER_AGENT)
+SECRETS=(DATABASE_URL_AGENT_RO DATABASE_URL_WRITER DATABASE_URL_LOG NIM_API_KEY SCOUT_ADMIN_TOKEN SEC_USER_AGENT)
 SECRET_FLAGS=()
 for s in "${SECRETS[@]}"; do
   if gcloud secrets describe "$s" --project "$GCP_PROJECT" >/dev/null 2>&1; then

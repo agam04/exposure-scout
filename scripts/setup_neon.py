@@ -1,5 +1,6 @@
-"""One-time Neon setup from the owner URL in .env: create database `scout`, roles scout_writer and
-scout_agent_ro (G4) with generated passwords, write DATABASE_URL_* into .env. Prints no secrets.
+"""One-time Neon setup from the owner URL in .env: create database `scout`, roles scout_writer,
+scout_agent_ro and scout_log (G4) with generated passwords, write DATABASE_URL_* into .env.
+Prints no secrets.
 
 Usage: python scripts/setup_neon.py   (safe to rerun: existing roles keep their passwords)
 """
@@ -53,7 +54,11 @@ def main() -> int:
         if not c.execute("SELECT 1 FROM pg_database WHERE datname = %s", (DB,)).fetchone():
             c.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(DB)))
             print(f"created database {DB}")
-        roles = (("scout_writer", "DATABASE_URL_WRITER"), ("scout_agent_ro", "DATABASE_URL_AGENT_RO"))
+        roles = (
+            ("scout_writer", "DATABASE_URL_WRITER"),
+            ("scout_agent_ro", "DATABASE_URL_AGENT_RO"),
+            ("scout_log", "DATABASE_URL_LOG"),  # append-only: INSERT on cache/log tables
+        )
         for role, key in roles:
             exists = c.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,)).fetchone()
             if exists and "CHANGE_ME" not in env.get(key, "CHANGE_ME"):
@@ -69,15 +74,16 @@ def main() -> int:
 
     owner_scout = url_for(owner, urlsplit(owner).username or "", urlsplit(owner).password or "", DB)
     with psycopg.connect(owner_scout, autocommit=True, connect_timeout=15) as c:
-        c.execute(f"GRANT CONNECT ON DATABASE {DB} TO scout_writer, scout_agent_ro")
+        c.execute(f"GRANT CONNECT ON DATABASE {DB} TO scout_writer, scout_agent_ro, scout_log")
         c.execute("GRANT USAGE, CREATE ON SCHEMA public TO scout_writer")
-        c.execute("GRANT USAGE ON SCHEMA public TO scout_agent_ro")
+        c.execute("GRANT USAGE ON SCHEMA public TO scout_agent_ro, scout_log")
         c.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
 
     # The writer sets default privileges itself, so every table it creates is readable by the agent.
     with psycopg.connect(read_env()["DATABASE_URL_WRITER"], autocommit=True, connect_timeout=15) as c:
         c.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO scout_agent_ro")
         c.execute("GRANT SELECT ON ALL TABLES IN SCHEMA public TO scout_agent_ro")
+        # scout_log INSERT grants live in the migrations that create its tables.
     print("grants done")
     return 0
 

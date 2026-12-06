@@ -1,0 +1,6 @@
+{"took": 5, "timed_out": false, "hits": {"total": {"value": 3, "relation": "eq"}, "hits": [
+ {"_id": "0000319201-25-000024:klac-20250630.htm", "_source": {"ciks": ["0000319201"], "period_ending": "2025-06-30", "display_names": ["KLA CORP  (KLAC)  (CIK 0000319201)"], "root_forms": ["10-K"], "file_date": "2025-08-08", "form": "10-K", "adsh": "0000319201-25-000024", "file_type": "10-K"}},
+ {"_id": "0000319201-25-000024:klac-20250630.htm", "_source": {"ciks": ["0000319201"], "display_names": ["KLA CORP  (KLAC)  (CIK 0000319201)"], "file_date": "2025-08-08", "form": "10-K", "file_type": "10-K"}},
+ {"_id": "0001628280-25-009036:bfly-20241231.htm", "_source": {"ciks": ["0001804176"], "period_ending": "2024-12-31", "display_names": ["Butterfly Network, Inc.  (BFLY, BFLY-WT)  (CIK 0001804176)"], "file_date": "2025-02-28", "form": "10-K", "file_type": "10-K"}},
+ {"_id": "0009999999-23-000001:old.htm", "_source": {"ciks": ["0009999999"], "display_names": ["OLD CO  (CIK 0009999999)"], "file_date": "2023-01-05", "form": "10-K", "file_type": "10-K"}}
+]}}

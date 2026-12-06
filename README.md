@@ -34,12 +34,12 @@ GCP_PROJECT=<project> ./deploy/deploy.sh
 | Advanced Feature 4 | HITL approvals | MISSING | `approval_gate (interrupt)` | Web UI approval card; resumes after restart |
 | Guardrail 1 | Evidence verification | MISSING | `verify_candidates()` | Exact substring, date window, CIK resolution |
 | Guardrail 2 | Untrusted-content isolation | MISSING | `wrap_untrusted(), detect_injection()` | Flagged passages excluded; schema-validated outputs |
-| Guardrail 3 | Network allowlist + SEC rate limit | MISSING | `SecClient` | Only sec.gov hosts; token bucket, timeouts, backoff |
+| Guardrail 3 | Network allowlist + SEC rate limit | scout/edgar/client.py (L23-L168) | `SecClient` | Only sec.gov hosts; token bucket, timeouts, backoff |
 | Guardrail 4 | Permission scoping | MISSING | `read-only role, approval endpoint` | Agent cannot write or approve |
 | Guardrail 5 | Budget and rate limits | MISSING | `BudgetGuard, rate limiter` | Per-run caps; per-IP limits |
 | Guardrail 6 | Input validation | MISSING | `request models` | Length, characters, company resolution |
 | Guardrail 7 | Memory write sanitization | MISSING | `save_correction()` | Structured fields; note wrapped as data |
 | Adversarial Evals | 4 real prompt injection tests | MISSING | `run_attacks.py` | Guardrails off/on traces |
 | Evaluation Harness | Custom harness: quality, memory, ops, cost | MISSING | `evals/harness.py` | P/R vs gold, agent vs single-shot, memory pass rate, error rate, tokens |
-| Deployment / Persistence | Cloud Run + Neon Postgres | Dockerfile (L1-L22)<br>deploy/deploy.sh (L4-L43) | `Dockerfile, deploy/deploy.sh` | State survives restarts and redeploys |
+| Deployment / Persistence | Cloud Run + Neon Postgres | Dockerfile (L1-L22)<br>deploy/deploy.sh (L4-L44) | `Dockerfile, deploy/deploy.sh` | State survives restarts and redeploys |
 <!-- CAPMAP:END -->

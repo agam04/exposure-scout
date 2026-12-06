@@ -12,8 +12,10 @@ from fastapi.templating import Jinja2Templates
 
 from scout import db
 from scout.config import get_settings
+from scout.guardrails import events
 from scout.logging import setup_logging
 from scout.timeutil import display, utcnow
+from scout.web import debug
 
 HERE = Path(__file__).resolve().parent
 
@@ -21,6 +23,10 @@ setup_logging()
 app = FastAPI(title="Exposure Scout", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
+app.include_router(debug.router)
+
+if get_settings().database_url_log is not None:
+    events.set_default_sink(events.DbSink())
 
 
 # Not /healthz: Cloud Run's front end reserves some paths ending in "z" and answers 404 itself.
