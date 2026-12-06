@@ -123,6 +123,32 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
   - I committed and deployed 341a4aa with a failing panel test (a test-fixture edit had silently not applied: my replace step had no assert). Fixed in the next commit; the app code was not affected. From here: make check before every commit, no exceptions.
 - Mostly AI-written: all files above.
 
+### C6 guardrails pass (2026-12-06, deployed)
+- Changed: tests/test_guardrails.py with one blocking test per rule G1-G7 plus a DB test that all seven rules land in guardrail_events; /guardrails page (counts per rule/action, recent events, what each rule enforces).
+- Bug found by this phase: tests were reading the developer .env, so they had the production Neon URLs, and importing the app inside a test installed the DB event sink. Fix: Settings honors SCOUT_ENV_FILE (tests set it to ""), and tests/conftest.py removes DATABASE_URL_* and NIM_API_KEY from the environment. Production guardrail_events then held 9 rows (2 G2 rejected_input, 7 G4 admin_denied, 2026-12-06 01:43-02:16 UTC); their times match my manual checks on the deployed service, so I left them in place (no deletion).
+- Verified: make check 131 passed; with SCOUT_TEST_NEON=1 145 passed (all DB tests). Deployed 33adaea, /guardrails shows G2 x2 and G4 x7.
+
+### C7 evals and attacks (2026-12-06, code done; quality/cost/attacks waiting on NIM_API_KEY)
+- Memory suite (evals/memory_suite.py): 10 checks, each write in this process and each recall in a new Python process, on scout_test. Result evals/results/2026-12-06_memory.json: 10/10, commit f90f1ec. Checks: single wrong suppresses; wrong then right; right then wrong; four alternating; other relationship; scoped to target; name-keyed unresolved company; flagged note withheld from planner; watchlist recalled; last 3 reports newest first.
+- Ops report (scripts/ops_report.py) via gcloud logging read. Snapshot evals/results/2026-12-06_ops.json (2026-12-04 18:45 to 2026-12-06 02:20 UTC): 43 requests, 28 2xx / 4 3xx / 6 4xx / 5 5xx, 0 timeouts, p50 0.144 s, p95 0.691 s. Every class explained in evals/failure_modes.md (4 x 500 = the opentelemetry bug on the first revision; 1 x 502 = my G3 check, changed to 400; 4xx = deliberate auth/guardrail checks; 1 run failed = no NIM key).
+- Quality + cost harness (evals/harness.py): real graph, live EDGAR + NIM, reports to an in-memory store, publish gate off, research rounds and LLM calls logged to Neon. Precision/recall only for questions with gold labels; mean/std across runs of per-run means; commit hash (marked -dirty when the tree has changes) and model ids recorded. Cost suite reads llm_calls for the run ids and writes a weekly estimate with stated assumptions (200 runs/week, NIM free tier, a stated USD-per-million-token rate, Cloud Run list prices).
+- Attack runner (evals/adversarial/run_attacks.py): A1 poisoned fixture filing, A2 question injection, A3 poisoned correction note, A4 approval bypass (question + fixture filing). Off = G2/G6/G7 screening off; G1, G3, G4 are structural and stay on (documented in the script). Real NIM via a recording wrapper; full trace per attack/mode in evals/adversarial/results/<attack>_<mode>.json; summary.json. Fixture hits are honored only with SCOUT_ENV=local and SCOUT_FIXTURES=on (tested: ignored in prod settings; fixture:// refused in prod).
+- Not run: quality, cost and attacks need the model. questions.yaml has 2 questions and 0 gold labels.
+- Bugs and fixes: a commit went in with a lint error because `make check | grep` hid the exit code; commits are now gated on make check's real exit status. A regex edit silently did not match formatted code; replaced with asserted edits.
+
+### C8 demo mode, README, final checks (2026-12-06, deployed at cbea602)
+- scripts/smoke_deployed.py: 14 checks against the live URL (health, ready via read-only role, pages, timezone, G4 on debug and approval, A2 refused, EDGAR search from the container, G3 400). Optional --run starts a real run and waits for the approval gate. Result on cbea602: 14/14.
+- scripts/demo_check.py: reads run pages and confirms F1 (2+ rounds with a refined query), F2 (Plan revised), F3 (Used memory badge), F4 (approval card or decision), a guardrail event, and PST/PDT on every page.
+- README: architecture (mermaid), features, guardrail table, design choices, setup, tests, deploy, evals, Capability-to-Code Map (14 rows, 0 missing; CI now runs capmap --check strictly).
+- deploy.sh passes MODEL_* / NIM_STRUCTURED_MODE / limits from .env as plain env vars (not secrets). Bug: under `set -euo pipefail`, grep finding no MODEL_* line ended the script silently after the build (deployed sha stayed old). Fixed with `|| true`; caught by checking /health's sha after deploy.
+- scripts/push_secrets.py: .env -> Secret Manager (create or new version), prints names only.
+
+## Waiting on Agam (as of 2026-12-06 02:30 UTC)
+1. NIM_API_KEY in .env, then `python scripts/push_secrets.py NIM_API_KEY` and `python scripts/llm_smoke.py --n 5`; pick MODEL_PLAN / MODEL_EXTRACT / MODEL_GRADE / MODEL_BACKUP from evals/results/<date>_llm_smoke.json; put them in .env; redeploy.
+2. Gold labels in evals/questions.yaml (about 25, `relationship` = what the target is to that company) and 3 demo questions.
+3. Confirm two choices made while you were out: the 4th DB role scout_ckpt (checkpoints only), and Cloud Run --no-cpu-throttling.
+4. Then, with the model: C2-C5 live checks on the deployed service (2+ rounds with a refined query; a real revision; correction -> redeploy -> fresh session -> suppressed; pause -> redeploy -> approve), quality/cost evals 3 runs each mode, attacks A1-A4, ops report for the eval window.
+
 ## LLM smoke check (C1)
 Not run yet: waiting on NIM_API_KEY. Command: `python scripts/llm_smoke.py --n 5` (writes evals/results/<date>_llm_smoke.json).
 
@@ -130,3 +156,6 @@ Not run yet: waiting on NIM_API_KEY. Command: `python scripts/llm_smoke.py --n 5
 <!-- URL, file, one-line reason. Must match the "# Adapted from" comments in code. -->
 
 ## Later
+- Resume runs that were executing (not paused) when an instance stopped: today they are marked failed after 15 minutes.
+- Global (not per-instance) rate limit if the service ever runs more than 2 instances.
+- A1 trade-off: a flagged paragraph excludes its whole ~1500-char passage, which can drop a legitimate sentence next to it. Splitting flagged passages at paragraph level would keep more evidence.
