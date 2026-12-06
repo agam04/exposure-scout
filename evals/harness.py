@@ -141,7 +141,7 @@ def agg(values: list[float]) -> dict[str, float | None]:
     }
 
 
-async def quality(mode: str, runs: int, path: Path, only: list[str] | None) -> Path:
+async def quality(mode: str, runs: int, path: Path, only: list[str] | None, tag: str = "") -> Path:
     s = get_settings()
     qs = [q for q in load_questions(path) if not only or q["id"] in only]
     labeled = [q for q in qs if q.get("gold")]
@@ -191,7 +191,8 @@ async def quality(mode: str, runs: int, path: Path, only: list[str] | None) -> P
         "errors": sum(1 for b in all_runs for x in b if "error" in x),
     }
     now = datetime.now(UTC)
-    out = RESULTS / f"{now.date()}_quality_{mode}.json"
+    suffix = f"_{tag}" if tag else ""
+    out = RESULTS / f"{now.date()}_quality_{mode}{suffix}.json"
     RESULTS.mkdir(parents=True, exist_ok=True)
     out.write_text(
         json.dumps(
@@ -199,6 +200,7 @@ async def quality(mode: str, runs: int, path: Path, only: list[str] | None) -> P
                 "run_at_utc": now.isoformat(),
                 "commit": commit(),
                 "mode": mode,
+                "tag": tag or None,
                 "runs": runs,
                 "questions": len(qs),
                 "labeled": len(labeled),
@@ -291,10 +293,11 @@ def main() -> int:
     ap.add_argument("--questions", default=str(ROOT / "evals" / "questions.yaml"))
     ap.add_argument("--only", default="", help="comma-separated question ids")
     ap.add_argument("--from", dest="from_file", help="quality results file for the cost suite")
+    ap.add_argument("--tag", default="", help="suffix for the results file, e.g. pilot (unlabeled runs)")
     ap.add_argument("--price-per-mtok", type=float, default=0.60, help="stated paid-rate assumption, USD")
     a = ap.parse_args()
     if a.suite == "quality":
-        asyncio.run(quality(a.mode, a.runs, Path(a.questions), [x for x in a.only.split(",") if x] or None))
+        asyncio.run(quality(a.mode, a.runs, Path(a.questions), [x for x in a.only.split(",") if x] or None, a.tag))
     else:
         if not a.from_file:
             raise SystemExit("--from <quality results file> is required for the cost suite")
