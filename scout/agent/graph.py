@@ -21,7 +21,7 @@ from scout.agent.deps import Deps
 from scout.agent.planning import code_triggers, primary_trigger
 from scout.agent.research import build_research_graph, check_query
 from scout.agent.schemas import Judge, Plan, Revision, SubQuestion
-from scout.edgar.companies import ALIASES, Company, collision_patterns, norm_name
+from scout.edgar.companies import ALIASES, Company, name_clash_patterns, norm_name
 from scout.guardrails import events
 from scout.guardrails.budget import BudgetGuard
 from scout.llm.nim import LlmError
@@ -103,7 +103,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
         clash = deps.companies.collisions(target, names)
         return {
             "target_names": names,
-            "collisions": collision_patterns(clash),
+            "collisions": name_clash_patterns(target, clash),
             "collision_ciks": [c.cik for c in clash],
             "tokens": 0,
             "errors": [],

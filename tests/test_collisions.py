@@ -8,7 +8,7 @@ from datetime import date
 from scout.agent.graph import name_variants
 from scout.agent.schemas import Candidate
 from scout.agent.verify import PassageMeta, verify_candidates
-from scout.edgar.companies import CompanyIndex, collision_patterns, mask_collisions
+from scout.edgar.companies import CompanyIndex, collision_patterns, mask_collisions, name_clash_patterns
 from scout.edgar.sections import Passage
 
 IDX = CompanyIndex(
@@ -60,3 +60,12 @@ def test_g1_drops_quote_that_only_names_the_colliding_company() -> None:
         collisions=collision_patterns(IDX.collisions(GLW, ["Corning"])),
     )
     assert kept == [] and drops[0].reason == "quote_does_not_name_target"
+
+
+def test_non_registrant_clash_masked() -> None:
+    # Dow Corning is not in SEC's ticker list; it comes from the static list. Real sentence from Kellanova's 10-K/A.
+    pats = name_clash_patterns(GLW, IDX.collisions(GLW, ["Corning"]))
+    bio = "She has experience as the CEO of Dow Corning, and service on several chemistry boards."
+    assert "Corning" not in mask_collisions(bio, pats)
+    assert "Corning" in mask_collisions("We purchase glass from Corning Incorporated.", pats)
+    assert name_clash_patterns(IDX.by_ticker["TSM"], []) == []

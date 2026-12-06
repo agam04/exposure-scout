@@ -116,6 +116,17 @@ def collision_patterns(companies: list[Company]) -> list[str]:
     return pats
 
 
+# Former or private companies that share a target's name but are not in SEC's ticker list, so collisions()
+# cannot find them. Found by reading label-candidate output (Dow Corning in director bios). Small and explicit.
+NON_REGISTRANT_CLASHES: dict[str, list[str]] = {"GLW": ["Dow Corning"]}
+
+
+def name_clash_patterns(target: Company, clash: list[Company]) -> list[str]:
+    """collision_patterns() for registrants plus the static non-registrant names for this target."""
+    extra = [r"\W+".join(re.escape(w) for w in n.split()) for n in NON_REGISTRANT_CLASHES.get(target.ticker, [])]
+    return collision_patterns(clash) + extra
+
+
 def mask_collisions(text: str, patterns: list[str]) -> str:
     for p in patterns:
         text = re.sub(r"(?<![A-Za-z0-9])" + p + r"(?![A-Za-z0-9])", " ", text, flags=re.I)

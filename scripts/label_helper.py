@@ -22,18 +22,19 @@ sys.path.insert(0, str(ROOT))
 
 from scout.agent.graph import name_variants  # noqa: E402
 from scout.edgar.client import SecClient, SecError  # noqa: E402
-from scout.edgar.companies import company_index  # noqa: E402
+from scout.edgar.companies import company_index, mask_collisions, name_clash_patterns  # noqa: E402
 from scout.edgar.fetch import PostgresCache, fetch_sections  # noqa: E402
 from scout.edgar.search import Hit, search_edgar  # noqa: E402
 
 _SENT = re.compile(r"(?<=[.;])\s+(?=[A-Z(])")
 
 
-def sentences(text: str, names: list[str]) -> list[str]:
+def sentences(text: str, names: list[str], collisions: list[str] | None = None) -> list[str]:
     pats = [re.compile(r"(?<![A-Za-z0-9])" + re.escape(n) + r"(?![A-Za-z0-9])", re.I) for n in names if len(n) >= 3]
     out = []
     for s in _SENT.split(text.replace("\n", " ")):
-        if any(p.search(s) for p in pats) and 30 <= len(s) <= 700:
+        # Mentions of other registrants that share the name (Owens Corning for Corning) do not count.
+        if any(p.search(mask_collisions(s, collisions or [])) for p in pats) and 30 <= len(s) <= 700:
             out.append(s.strip())
     return out
 
@@ -52,6 +53,8 @@ async def main() -> int:
     if target is None:
         raise SystemExit(f"{a.target!r} does not resolve; candidates: {[c.title for c in idx.candidates(a.target)]}")
     names = name_variants(target)
+    clash = idx.collisions(target, names)
+    clash_pats, clash_ciks = name_clash_patterns(target, clash), {c.cik for c in clash}
     start, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
     hits: dict[str, Hit] = {}
     totals = {}
@@ -63,7 +66,7 @@ async def main() -> int:
             continue
         totals[n] = res.total
         for h in res.hits:
-            if h.cik != target.cik and not h.file_type.upper().startswith("EX-"):
+            if h.cik != target.cik and h.cik not in clash_ciks and not h.file_type.upper().startswith("EX-"):
                 hits.setdefault(h.cik, h)  # one filing per company: the first (most relevant) hit
     lines = [
         f"# Label candidates: {target.title} ({target.ticker}, CIK {target.cik})",
@@ -74,6 +77,7 @@ async def main() -> int:
         "",
         f"Window {start} to {end}, forms {a.forms}. Name variants searched (EDGAR total hits): "
         + ", ".join(f'"{n}" ({totals.get(n, "error")})' for n in names),
+        f"Other registrants sharing the name (their filings skipped, their names masked): {len(clash)}.",
         f"Distinct filers found: {len(hits)}; read the first {min(a.docs, len(hits))}.",
         "",
     ]
@@ -86,7 +90,7 @@ async def main() -> int:
             continue
         sents: list[str] = []
         for p in doc.passages:
-            for s in sentences(p.text, names):
+            for s in sentences(p.text, names, clash_pats):
                 if s not in sents:
                     sents.append(s)
         lines += [
