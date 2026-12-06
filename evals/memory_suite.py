@@ -23,6 +23,7 @@ import psycopg
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from evals.common import commit  # noqa: E402
 
 T0 = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 GSI = ("0001126741", "GSI TECHNOLOGY INC")
@@ -154,9 +155,7 @@ def main() -> int:
         print(f"{'PASS' if ok else 'FAIL'}  {name}")
     passed = sum(r["pass"] for r in results)
     now = datetime.now(UTC)
-    sha = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
-    ).stdout.strip()  # noqa: S603, S607
+    sha = commit()
     out = ROOT / "evals" / "results" / f"{now.date()}_memory.json"
     out.write_text(
         json.dumps(
