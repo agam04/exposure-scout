@@ -187,6 +187,13 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 - Cost suite now uses each results file's measured mean seconds per run for Cloud Run instead of a flat 3 min (agent pilot 154 s, eval 411 s). Pilot cost files regenerated.
 - Ops report evals/results/2026-12-07_ops.json (Cloud Run, 2026-12-06 02:20 to 2026-12-07 04:16 UTC): 246 requests, 215 2xx / 3 3xx / 27 4xx / 1 5xx, 0 timeouts, p50 0.764 s, p95 0.914 s, 0 app errors. The eval runs were local, so this window is deploy checks, smoke runs and the live runs. Every class explained in failure_modes.md.
 
+- F4 live (2026-12-07 06:38 UTC, revision 6006171): Agam told me to approve the three paused runs. I read every finding first and approved through POST /runs/{id}/approval with the admin token (actor `admin-api` in the approvals table). The runs paused on revisions 033f187 / 6c31dd7 / bbd5b8e and resumed from the Postgres checkpoint after several redeploys, so this also checks pause -> restart -> approve.
+  - 36679073 (TSMC Arizona): published, 23 findings, 5 excluded: Intel customer, Butterfly customer, NXP competitor (the three mislabels from the first read), ASE supplier (direction reversed: TSMC is ASE's customer), NXP supplier (quote is about a jointly owned fab, not supply).
+  - 3b00a301 (Corning, pre-collision fix): published, 3 findings, none excluded (Clearfield and CommScope competitors, Stevanato names Corning among its glass tube suppliers).
+  - bae8efcf (Corning, after fix): published, 5 findings, none excluded (Clearfield, CommScope, Optical Cable competitors; T1 Energy supplier of wafers and partner). Status showed `running` for about 4 s after the report was published, then `published`.
+  - scripts/demo_check.py on the three runs: F1, F2, F3, F4, G, TZ all PASS.
+  - For the video, the approval click still needs to be shown in the UI: start a fresh run and approve it from the Approval card.
+
 ## Waiting on Agam (as of 2026-12-06 02:30 UTC)
 1. NIM_API_KEY in .env, then `python scripts/push_secrets.py NIM_API_KEY` and `python scripts/llm_smoke.py --n 5`; pick MODEL_PLAN / MODEL_EXTRACT / MODEL_GRADE / MODEL_BACKUP from evals/results/<date>_llm_smoke.json; put them in .env; redeploy.
 2. Gold labels in evals/questions.yaml (about 25, `relationship` = what the target is to that company) and 3 demo questions.
