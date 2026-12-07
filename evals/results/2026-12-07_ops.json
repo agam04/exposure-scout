@@ -1,0 +1,32 @@
+{
+  "run_at_utc": "2026-12-07T04:16:17.846299+00:00",
+  "commit": "0c7c082-dirty",
+  "window": {
+    "since": "2026-12-06T02:20:00Z",
+    "until": "2026-12-07T04:16:16Z"
+  },
+  "requests": 246,
+  "status_classes": {
+    "4xx": 27,
+    "2xx": 215,
+    "3xx": 3,
+    "5xx": 1
+  },
+  "error_rate_5xx": 0.0041,
+  "rate_4xx": 0.1098,
+  "timeouts": 0,
+  "latency_s": {
+    "p50": 0.764,
+    "p95": 0.914,
+    "max": 2.869392815
+  },
+  "non_2xx_by_status_and_path": {
+    "400 /runs": 7,
+    "401 /runs/00000000-0000-0000-0000-000000000000/approval": 7,
+    "401 /debug/edgar/search": 7,
+    "400 /debug/edgar/fetch": 6,
+    "502 /debug/edgar/fetch": 1
+  },
+  "app_error_logs": {},
+  "note": "4xx include deliberate guardrail and auth refusals made while verifying deploys; see failure_modes.md"
+}

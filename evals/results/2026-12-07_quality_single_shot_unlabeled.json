@@ -1,0 +1,206 @@
+{
+  "run_at_utc": "2026-12-07T03:33:02.625434+00:00",
+  "commit": "9962747",
+  "mode": "single_shot",
+  "tag": "unlabeled",
+  "runs": 3,
+  "questions": 2,
+  "labeled": 0,
+  "models": {
+    "plan": "nvidia/nemotron-3-ultra-550b-a55b",
+    "extract": "minimaxai/minimax-m3.1-flash",
+    "grade": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "backup": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "summary": {
+    "precision": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "recall": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "relationship_accuracy": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "g1_drop_share": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 2
+    },
+    "rounds_per_sub_question": {
+      "mean": 1,
+      "std": 0.0,
+      "n": 3
+    },
+    "revisions_per_run": {
+      "mean": 0,
+      "std": 0.0,
+      "n": 3
+    },
+    "tokens_per_run": {
+      "mean": 3382.333,
+      "std": 2244.67,
+      "n": 3
+    },
+    "seconds_per_run": {
+      "mean": 17.167,
+      "std": 12.933,
+      "n": 3
+    },
+    "errors": 0
+  },
+  "per_run": [
+    [
+      {
+        "id": "q01",
+        "run_id": "de6a8c9b-23f4-4a48-b204-20a976b44500",
+        "seconds": 30.4,
+        "tokens": 8029,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 12,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Butterfly Network, Inc.",
+            "exposed_cik": "0001804176",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-25-009036"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-010722"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      },
+      {
+        "id": "q02",
+        "run_id": "b7dfbfee-02f0-40eb-adce-2a947ce4ab5d",
+        "seconds": 2.9,
+        "tokens": 1590,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 0,
+        "g1_dropped": 0,
+        "g1_drop_share": null,
+        "g2_flagged": 0,
+        "findings": [],
+        "budget_exceeded": false,
+        "score": null
+      }
+    ],
+    [
+      {
+        "id": "q01",
+        "run_id": "412b0013-244f-4952-9e6b-fb0d6a89b594",
+        "seconds": 53.8,
+        "tokens": 7495,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 7,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Butterfly Network, Inc.",
+            "exposed_cik": "0001804176",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-25-009036"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-010722"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      },
+      {
+        "id": "q02",
+        "run_id": "d6576e43-7ff7-4839-bc51-86d610bd389f",
+        "seconds": 6.9,
+        "tokens": 1590,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 0,
+        "g1_dropped": 0,
+        "g1_drop_share": null,
+        "g2_flagged": 0,
+        "findings": [],
+        "budget_exceeded": false,
+        "score": null
+      }
+    ],
+    [
+      {
+        "id": "q01",
+        "run_id": "febab4a2-b4e5-42a6-96b6-8f116112f060",
+        "seconds": 0.5,
+        "tokens": 0,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 0,
+        "g1_dropped": 0,
+        "g1_drop_share": null,
+        "g2_flagged": 0,
+        "findings": [],
+        "budget_exceeded": false,
+        "score": null
+      },
+      {
+        "id": "q02",
+        "run_id": "d20a764a-0dc7-460b-ab37-33c1c546429c",
+        "seconds": 8.5,
+        "tokens": 1590,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 0,
+        "g1_dropped": 0,
+        "g1_drop_share": null,
+        "g2_flagged": 0,
+        "findings": [],
+        "budget_exceeded": false,
+        "score": null
+      }
+    ]
+  ]
+}

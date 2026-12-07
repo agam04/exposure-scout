@@ -1,0 +1,574 @@
+{
+  "run_at_utc": "2026-12-07T04:14:08.534354+00:00",
+  "commit": "9962747",
+  "mode": "agent",
+  "tag": "unlabeled",
+  "runs": 3,
+  "questions": 2,
+  "labeled": 0,
+  "models": {
+    "plan": "nvidia/nemotron-3-ultra-550b-a55b",
+    "extract": "minimaxai/minimax-m3.1-flash",
+    "grade": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "backup": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "summary": {
+    "precision": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "recall": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "relationship_accuracy": {
+      "mean": null,
+      "std": null,
+      "n": 0
+    },
+    "g1_drop_share": {
+      "mean": 0.062,
+      "std": 0.019,
+      "n": 3
+    },
+    "rounds_per_sub_question": {
+      "mean": 2.005,
+      "std": 0.618,
+      "n": 3
+    },
+    "revisions_per_run": {
+      "mean": 2.0,
+      "std": 0.5,
+      "n": 3
+    },
+    "tokens_per_run": {
+      "mean": 65717.0,
+      "std": 9385.374,
+      "n": 3
+    },
+    "seconds_per_run": {
+      "mean": 410.833,
+      "std": 44.932,
+      "n": 3
+    },
+    "errors": 0
+  },
+  "per_run": [
+    [
+      {
+        "id": "q01",
+        "run_id": "adb8ba77-eaf6-4b34-8c22-7842754a17ab",
+        "seconds": 145.7,
+        "tokens": 28587,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 3,
+        "candidates": 15,
+        "g1_dropped": 1,
+        "g1_drop_share": 0.067,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          },
+          {
+            "exposed_company": "Navitas Semiconductor Corp",
+            "exposed_cik": "0001821769",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001821769-25-000181"
+          },
+          {
+            "exposed_company": "ONTO INNOVATION INC.",
+            "exposed_cik": "0000704532",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0000950170-24-094193"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-097140"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000050863-26-000011"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0000050863-26-000011"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-010722"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      },
+      {
+        "id": "q02",
+        "run_id": "04284205-a3e0-4d46-9117-5b6d70a40e2e",
+        "seconds": 572.2,
+        "tokens": 91783,
+        "revisions": 3,
+        "sub_questions": 7,
+        "rounds_per_sub_question": 2.43,
+        "candidates": 29,
+        "g1_dropped": 2,
+        "g1_drop_share": 0.069,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "OPTICAL CABLE CORP",
+            "exposed_cik": "0001000230",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001437749-25-038228"
+          },
+          {
+            "exposed_company": "5E Advanced Materials, Inc.",
+            "exposed_cik": "0001888654",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000950170-24-010523"
+          },
+          {
+            "exposed_company": "VIA optronics AG",
+            "exposed_cik": "0001769116",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0001558370-24-005900"
+          },
+          {
+            "exposed_company": "INTEVAC INC",
+            "exposed_cik": "0001001902",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0001193125-24-037524"
+          },
+          {
+            "exposed_company": "INTEVAC INC",
+            "exposed_cik": "0001001902",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0001193125-24-037524"
+          },
+          {
+            "exposed_company": "ThermoGenesis Holdings, Inc.",
+            "exposed_cik": "0000811212",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001437749-24-012088"
+          },
+          {
+            "exposed_company": "CommScope Holding Company, Inc.",
+            "exposed_cik": "0001517228",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0000950170-24-022519"
+          },
+          {
+            "exposed_company": "OPTICAL CABLE CORP",
+            "exposed_cik": "0001000230",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001437749-24-038248"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      }
+    ],
+    [
+      {
+        "id": "q01",
+        "run_id": "276bdd24-ac07-4de2-b8ea-4f3ad387a2a1",
+        "seconds": 547.1,
+        "tokens": 94906,
+        "revisions": 2,
+        "sub_questions": 5,
+        "rounds_per_sub_question": 1.6,
+        "candidates": 55,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          },
+          {
+            "exposed_company": "Huawei",
+            "exposed_cik": null,
+            "exposed_status": "unresolved",
+            "target_role": "supplier",
+            "accession": "0001193125-25-083423"
+          },
+          {
+            "exposed_company": "Navitas Semiconductor Corp",
+            "exposed_cik": "0001821769",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001821769-25-000181"
+          },
+          {
+            "exposed_company": "ONTO INNOVATION INC.",
+            "exposed_cik": "0000704532",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0000950170-24-094193"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000050863-26-000011"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0000050863-26-000011"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-010722"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0000050863-24-000076"
+          },
+          {
+            "exposed_company": "UNITED MICROELECTRONICS CORP",
+            "exposed_cik": "0001033767",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001193125-24-111429"
+          },
+          {
+            "exposed_company": "Himax Technologies, Inc.",
+            "exposed_cik": "0001342338",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001410578-25-000623"
+          },
+          {
+            "exposed_company": "AMBARELLA INC",
+            "exposed_cik": "0001280263",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001193125-26-383365"
+          },
+          {
+            "exposed_company": "ADVANCED MICRO DEVICES INC",
+            "exposed_cik": "0000002488",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000002488-24-000056"
+          },
+          {
+            "exposed_company": "SITIME Corp",
+            "exposed_cik": "0001451809",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001451809-25-000113"
+          },
+          {
+            "exposed_company": "Techpoint, Inc.",
+            "exposed_cik": "0001556898",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000950170-24-032070"
+          },
+          {
+            "exposed_company": "Butterfly Network, Inc.",
+            "exposed_cik": "0001804176",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-25-009036"
+          },
+          {
+            "exposed_company": "Butterfly Network, Inc.",
+            "exposed_cik": "0001804176",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-002308"
+          },
+          {
+            "exposed_company": "Ambiq Micro, Inc.",
+            "exposed_cik": "0001500412",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001193125-26-094004"
+          },
+          {
+            "exposed_company": "Navitas Semiconductor Corp",
+            "exposed_cik": "0001821769",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001821769-26-000007"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001104659-26-094044"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      },
+      {
+        "id": "q02",
+        "run_id": "e55d0227-7eb5-4f94-a00f-bfa854341a6d",
+        "seconds": 326.6,
+        "tokens": 58201,
+        "revisions": 3,
+        "sub_questions": 7,
+        "rounds_per_sub_question": 1.57,
+        "candidates": 13,
+        "g1_dropped": 2,
+        "g1_drop_share": 0.154,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "OPTICAL CABLE CORP",
+            "exposed_cik": "0001000230",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001437749-25-038228"
+          },
+          {
+            "exposed_company": "INTEVAC INC",
+            "exposed_cik": "0001001902",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0001193125-24-037524"
+          },
+          {
+            "exposed_company": "INTEVAC INC",
+            "exposed_cik": "0001001902",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0001193125-24-037524"
+          },
+          {
+            "exposed_company": "VIA optronics AG",
+            "exposed_cik": "0001769116",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0001558370-24-005900"
+          },
+          {
+            "exposed_company": "TELECOM ARGENTINA SA",
+            "exposed_cik": "0000932470",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001104659-25-019133"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      }
+    ],
+    [
+      {
+        "id": "q01",
+        "run_id": "b67a9b86-4b29-4138-bb13-2a65212a80f9",
+        "seconds": 232.9,
+        "tokens": 30875,
+        "revisions": 1,
+        "sub_questions": 3,
+        "rounds_per_sub_question": 1,
+        "candidates": 25,
+        "g1_dropped": 1,
+        "g1_drop_share": 0.04,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          },
+          {
+            "exposed_company": "Navitas Semiconductor Corp",
+            "exposed_cik": "0001821769",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001821769-25-000181"
+          },
+          {
+            "exposed_company": "ONTO INNOVATION INC.",
+            "exposed_cik": "0000704532",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0000950170-24-094193"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000050863-26-000011"
+          },
+          {
+            "exposed_company": "INTEL CORP",
+            "exposed_cik": "0000050863",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0000050863-26-000011"
+          },
+          {
+            "exposed_company": "Navitas Semiconductor Corp",
+            "exposed_cik": "0001821769",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001821769-26-000007"
+          },
+          {
+            "exposed_company": "Credo Technology Group Holding Ltd",
+            "exposed_cik": "0001807794",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-24-029629"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001013762-25-004082"
+          },
+          {
+            "exposed_company": "ONTO INNOVATION INC.",
+            "exposed_cik": "0000704532",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0000950170-24-020150"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-25-008723"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      },
+      {
+        "id": "q02",
+        "run_id": "6be2da72-de9c-4e6c-aed8-27aaa47c9127",
+        "seconds": 640.5,
+        "tokens": 89950,
+        "revisions": 3,
+        "sub_questions": 7,
+        "rounds_per_sub_question": 2.43,
+        "candidates": 25,
+        "g1_dropped": 1,
+        "g1_drop_share": 0.04,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "R F INDUSTRIES LTD",
+            "exposed_cik": "0000740664",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001437749-25-001497"
+          },
+          {
+            "exposed_company": "VIA optronics AG",
+            "exposed_cik": "0001769116",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0001558370-24-005900"
+          },
+          {
+            "exposed_company": "INTEVAC INC",
+            "exposed_cik": "0001001902",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0001193125-24-037524"
+          },
+          {
+            "exposed_company": "INTEVAC INC",
+            "exposed_cik": "0001001902",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0001193125-24-037524"
+          },
+          {
+            "exposed_company": "OPTICAL CABLE CORP",
+            "exposed_cik": "0001000230",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001437749-25-038228"
+          },
+          {
+            "exposed_company": "Clearfield, Inc.",
+            "exposed_cik": "0000796505",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001171843-26-007524"
+          },
+          {
+            "exposed_company": "OPTICAL CABLE CORP",
+            "exposed_cik": "0001000230",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001437749-24-038248"
+          },
+          {
+            "exposed_company": "Clearfield, Inc.",
+            "exposed_cik": "0000796505",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0001171843-24-006402"
+          },
+          {
+            "exposed_company": "CommScope Holding Company, Inc.",
+            "exposed_cik": "0001517228",
+            "exposed_status": "resolved",
+            "target_role": "competitor",
+            "accession": "0000950170-24-022519"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": null
+      }
+    ]
+  ]
+}

@@ -35,6 +35,24 @@ Observed side effects:
 - G1's relationship cue check does not read direction. 5E Advanced Materials' "letter of intent with Corning Incorporated for the supply of boron and lithium materials" (5E supplies Corning) passed as Corning being 5E's supplier. ASE (earlier run) is the same class.
 - One NIM http_429 on an extract call; the backup model served it.
 
+## Ops window 2026-12-06 02:20 to 2026-12-07 04:16 UTC (evals/results/2026-12-07_ops.json)
+
+246 requests: 215 2xx, 3 3xx, 27 4xx, 1 5xx, 0 timeouts, p50 0.764 s, p95 0.914 s, 0 app error logs.
+
+| Class | Count | Cause | Status |
+|---|---|---|---|
+| 502 on `/debug/edgar/fetch` | 1 | My G3 check with `https://evil.example/x` at 02:24 on revision 00009, before refused URLs returned 400 (revision 00010 onward). | Fixed; later G3 checks return 400. |
+| 400 on `/debug/edgar/fetch` | 6 | The same G3 check after the fix, once per smoke run. | Expected. |
+| 400 on `/runs` | 7 | The A2 injected question refused by G2/G6, once per smoke run. | Expected. |
+| 401 on `/debug/edgar/search` and `/runs/{id}/approval` | 14 | Smoke checks that admin-only endpoints refuse requests without the token (G4). | Expected. |
+
+## Eval run 2026-12-07 (unlabeled, 3 runs per mode)
+
+- 13 http_429, 2 http_503 and 1 timeout from NIM primaries; all answered by the backup model.
+- 2 truncated replies on the backup (reasoning used all 8,192 output tokens); the call failed and the node continued without it. Their 21,648 tokens were not counted toward the run budget (G5); fixed in 0c7c082.
+- One single_shot run got 0 EDGAR hits for `"TSMC"` with no error, minutes after the same query returned hits. Single-shot has no retry, so it reported nothing. Not reproduced.
+- Direction errors that pass G1: 5E Advanced Materials and ThermoGenesis (both supply Corning; labeled as Corning supplying them).
+
 ## Known limitations (from design, not yet measured)
 
 - EDGAR full-text search matches words, not meaning. A filer that describes TSMC only as "our foundry partner" is invisible to keyword queries.

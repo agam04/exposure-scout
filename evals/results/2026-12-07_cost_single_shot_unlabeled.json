@@ -1,0 +1,31 @@
+{
+  "run_at_utc": "2026-12-07T04:15:00.925569+00:00",
+  "commit": "9962747-dirty",
+  "from": "2026-12-07_quality_single_shot_unlabeled.json",
+  "runs": 6,
+  "tokens_total": 20294,
+  "tokens_per_run": 3382,
+  "by_node": {
+    "extract": {
+      "calls": 9,
+      "tokens_in": 18380,
+      "tokens_out": 1914,
+      "avg_latency_ms": 9853,
+      "failed_calls": 0,
+      "backup_calls": 0
+    }
+  },
+  "weekly_estimate": {
+    "llm_usd_at_priced_rate": 0.41,
+    "cloud_run_usd": 0.07,
+    "neon_usd": 0.0,
+    "nim_usd_free_tier": 0.0
+  },
+  "assumptions": {
+    "runs_per_week": 200,
+    "nim": "free tier during the course (0 USD)",
+    "priced_rate_usd_per_million_tokens": 0.6,
+    "cloud_run": "1 vCPU / 1 GiB, 17 s per run (measured mean wall time in this file), instance-based billing (no CPU throttling), ignoring idle time and the free tier; us-west1 list price about 0.000018 USD per vCPU-second and 0.000002 USD per GiB-second",
+    "neon": "free tier (0.5 GB storage) covers this data size"
+  }
+}
