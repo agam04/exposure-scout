@@ -230,6 +230,9 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
 
 ## External code and docs adapted
 <!-- URL, file, one-line reason. Must match the "# Adapted from" comments in code. -->
+- No code was copied or adapted from tutorials, repositories or Stack Overflow; there are no `# Adapted from` comments because there is nothing to attribute. Libraries are used through imports (LangGraph, FastAPI, psycopg, httpx, pydantic).
+- Vendored, unmodified: htmx 2.0.11 at scout/web/static/htmx-2.0.11.min.js, from https://unpkg.com/htmx.org@2.0.11/dist/htmx.min.js (BSD-2-Clause), sha256 recorded in the C2 notes.
+- Docs consulted for API behavior (no code copied): LangGraph interrupt / Command(resume) and the Postgres checkpointer (checked against the installed package source), SEC EDGAR full-text search and fair-access rules, NVIDIA NIM structured output (response_format vs nvext.guided_json, verified by live calls).
 
 ## Later
 - Resume runs that were executing (not paused) when an instance stopped: today they are marked failed after 15 minutes.
