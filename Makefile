@@ -15,7 +15,10 @@ types:
 test:
 	$(PY) -m pytest -q
 
-check: lint types test
+check: lint types test capmap-check
+
+capmap-check:
+	$(PY) scripts/capmap.py --check
 
 run:
 	$(PY) -m uvicorn scout.web.app:app --reload
