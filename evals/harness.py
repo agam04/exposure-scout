@@ -8,10 +8,17 @@ Quality runs the real graph in this process: live EDGAR, live NIM, the real G1/G
 from Neon (agent mode only). Reports go to an in-memory store and the publish gate is off, so evals do
 not fill the demo memory with drafts; every LLM call and research round is still logged to Neon.
 
-Gold labels come only from evals/questions.yaml (Agam labels them). A gold entry:
+Gold labels come only from evals/questions.yaml. A gold entry:
     {company: "GSI Technology", cik: "0001126741", relationship: supplier, source: "<accession>"}
-where `relationship` is what the TARGET is to that company (TSMC is GSI's supplier). Questions with no
-gold entries still run and report rounds, revisions, drops and tokens, but get no precision/recall.
+where `relationship` is what the TARGET is to that company (TSMC is GSI's supplier). It may be a list when a
+filing states several (Intel: [supplier, competitor]), or `none` for a company that was read and judged to
+have no disclosed relationship (a director bio). Questions with no gold entries still run and report rounds,
+revisions, drops and tokens, but get no precision/recall.
+
+Precision is reported two ways: `precision` (over judged companies only: gold positives + `none`), and
+`precision_strict` (every unjudged company counts as wrong). After a run, unjudged companies can be judged
+and added to the gold set, then `--suite rescore --from <file>` recomputes scores from the saved findings
+(pooling, as in TREC); judgments added this way are marked `pooled: true` in questions.yaml.
 """
 
 from __future__ import annotations
@@ -57,18 +64,33 @@ def key(cik: str | None, name: str) -> str:
     return (cik or "").lstrip("0") or norm_name(name)
 
 
+def _roles(r: Any) -> set[str]:
+    return {str(x) for x in (r if isinstance(r, list) else [r]) if x}
+
+
 def score(findings: list[dict[str, Any]], gold: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Company-level scoring. `undisclosed` findings ("Customer A") have no company to match and are skipped."""
     if not gold:
         return None
-    pred = {key(f.get("exposed_cik"), f["exposed_company"]): f["target_role"] for f in findings}
-    want = {key(str(g.get("cik") or ""), g["company"]): g.get("relationship") for g in gold}
+    pred: dict[str, set[str]] = {}
+    for f in findings:
+        if f.get("exposed_status") == "undisclosed":
+            continue
+        pred.setdefault(key(f.get("exposed_cik"), f["exposed_company"]), set()).add(f["target_role"])
+    judged = {key(str(g.get("cik") or ""), g["company"]): _roles(g.get("relationship")) for g in gold}
+    want = {k: v for k, v in judged.items() if v and v != {"none"}}
     hit = set(pred) & set(want)
+    wrong = {k for k in pred if k in judged and k not in want}  # judged: no relationship
+    unjudged = set(pred) - set(judged)
+    pairs = [(k, r) for k in hit for r in pred[k]]
     return {
-        "precision": round(len(hit) / len(pred), 3) if pred else 0.0,
-        "recall": round(len(hit) / len(want), 3),
-        "relationship_accuracy": round(sum(pred[k] == want[k] for k in hit) / len(hit), 3) if hit else None,
+        "precision": round(len(hit) / (len(hit) + len(wrong)), 3) if hit or wrong else None,
+        "precision_strict": round(len(hit) / len(pred), 3) if pred else 0.0,
+        "recall": round(len(hit) / len(want), 3) if want else None,
+        "relationship_accuracy": round(sum(r in want[k] for k, r in pairs) / len(pairs), 3) if pairs else None,
         "true_positives": sorted(hit),
-        "false_positives": sorted(set(pred) - set(want)),
+        "judged_wrong": sorted(wrong),
+        "unjudged": sorted(unjudged),
         "missed": sorted(set(want) - set(pred)),
     }
 
@@ -141,6 +163,56 @@ def agg(values: list[float]) -> dict[str, float | None]:
     }
 
 
+def summarize(all_runs: list[list[dict[str, Any]]]) -> dict[str, Any]:
+    def metric(name: str, from_score: bool = False, qid: str | None = None) -> dict[str, float | None]:
+        per_run = []
+        for batch in all_runs:
+            vals = [
+                ((b.get("score") or {}).get(name) if from_score else b.get(name))
+                for b in batch
+                if "error" not in b and (qid is None or b["id"] == qid)
+            ]
+            vals = [v for v in vals if v is not None]
+            per_run.append(statistics.mean(vals) if vals else None)
+        return agg(per_run)  # mean/std ACROSS runs of the per-run mean
+
+    qids = sorted({b["id"] for batch in all_runs for b in batch})
+    return {
+        "precision": metric("precision", True),
+        "precision_strict": metric("precision_strict", True),
+        "recall": metric("recall", True),
+        "relationship_accuracy": metric("relationship_accuracy", True),
+        "g1_drop_share": metric("g1_drop_share"),
+        "rounds_per_sub_question": metric("rounds_per_sub_question"),
+        "revisions_per_run": metric("revisions"),
+        "tokens_per_run": metric("tokens"),
+        "seconds_per_run": metric("seconds"),
+        "errors": sum(1 for b in all_runs for x in b if "error" in x),
+        "by_question": {
+            q: {m: metric(m, True, q)["mean"] for m in ("precision", "precision_strict", "recall")} for q in qids
+        },
+    }
+
+
+def rescore(results_file: Path, questions: Path) -> Path:
+    """Recompute scores from saved findings with the current gold set (after pool judging)."""
+    data = json.loads(results_file.read_text())
+    gold = {q["id"]: q.get("gold") or [] for q in load_questions(questions)}
+    for batch in data["per_run"]:
+        for b in batch:
+            if "error" not in b:
+                b["score"] = score(b["findings"], gold.get(b["id"], []))
+    data["summary"] = summarize(data["per_run"])
+    data["labeled"] = sum(1 for q in gold.values() if q)
+    data["rescored_at_utc"] = datetime.now(UTC).isoformat()
+    data["rescored_commit"] = commit()
+    out = results_file.with_name(results_file.stem + "_rescored.json")
+    out.write_text(json.dumps(data, indent=2, default=str))
+    print(json.dumps(data["summary"], indent=2))
+    print("wrote", out.relative_to(ROOT))
+    return out
+
+
 async def quality(mode: str, runs: int, path: Path, only: list[str] | None, tag: str = "") -> Path:
     s = get_settings()
     qs = [q for q in load_questions(path) if not only or q["id"] in only]
@@ -169,27 +241,7 @@ async def quality(mode: str, runs: int, path: Path, only: list[str] | None, tag:
         all_runs.append(batch)
     await sec.aclose()
 
-    def metric(name: str, from_score: bool = False) -> dict[str, float | None]:
-        per_run = []
-        for batch in all_runs:
-            vals = [
-                ((b.get("score") or {}).get(name) if from_score else b.get(name)) for b in batch if "error" not in b
-            ]
-            vals = [v for v in vals if v is not None]
-            per_run.append(statistics.mean(vals) if vals else None)
-        return agg(per_run)  # mean/std ACROSS runs of the per-run mean
-
-    summary = {
-        "precision": metric("precision", True),
-        "recall": metric("recall", True),
-        "relationship_accuracy": metric("relationship_accuracy", True),
-        "g1_drop_share": metric("g1_drop_share"),
-        "rounds_per_sub_question": metric("rounds_per_sub_question"),
-        "revisions_per_run": metric("revisions"),
-        "tokens_per_run": metric("tokens"),
-        "seconds_per_run": metric("seconds"),
-        "errors": sum(1 for b in all_runs for x in b if "error" in x),
-    }
+    summary = summarize(all_runs)
     now = datetime.now(UTC)
     suffix = f"_{tag}" if tag else ""
     out = RESULTS / f"{now.date()}_quality_{mode}{suffix}.json"
@@ -290,7 +342,7 @@ def cost(results_file: Path, price_per_mtok: float) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--suite", choices=["quality", "cost"], required=True)
+    ap.add_argument("--suite", choices=["quality", "cost", "rescore"], required=True)
     ap.add_argument("--mode", choices=["agent", "single_shot"], default="agent")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--questions", default=str(ROOT / "evals" / "questions.yaml"))
@@ -303,8 +355,11 @@ def main() -> int:
         asyncio.run(quality(a.mode, a.runs, Path(a.questions), [x for x in a.only.split(",") if x] or None, a.tag))
     else:
         if not a.from_file:
-            raise SystemExit("--from <quality results file> is required for the cost suite")
-        cost(Path(a.from_file).resolve(), a.price_per_mtok)
+            raise SystemExit(f"--from <quality results file> is required for the {a.suite} suite")
+        if a.suite == "cost":
+            cost(Path(a.from_file).resolve(), a.price_per_mtok)
+        else:
+            rescore(Path(a.from_file).resolve(), Path(a.questions))
     return 0
 
 
