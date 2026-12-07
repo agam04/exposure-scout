@@ -31,6 +31,8 @@ RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
 class LlmError(Exception):
     def __init__(self, kind: str, model: str, *, status: int | None = None, msg: str = "") -> None:
         self.kind, self.model, self.status = kind, model, status
+        # Tokens NIM billed for the failed attempt(s), e.g. a truncated reasoning reply. G5 counts them.
+        self.tokens = 0
         super().__init__(f"{kind} model={model} status={status} {msg}".strip())
 
 
@@ -96,6 +98,12 @@ class Result[T: BaseModel]:
     tokens_out: int
     latency_ms: int
     repaired: bool
+    failed_tokens: int = 0  # spent on failed attempts before this reply (e.g. primary truncated)
+
+    @property
+    def tokens(self) -> int:
+        """Everything this call cost, including failed attempts. This is what G5 adds up."""
+        return self.tokens_in + self.tokens_out + self.failed_tokens
 
 
 _THINK = re.compile(r"<think>.*?</think>", re.S)
@@ -206,7 +214,9 @@ class NimClient:
             tin, tout = int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
             if choice.get("finish_reason") == "length":
                 # Out of output tokens (usually spent on reasoning). A repair prompt would hit the same wall.
-                raise LlmError("truncated", model, msg=f"completion_tokens={tout}")
+                err = LlmError("truncated", model, msg=f"completion_tokens={tout}")
+                err.tokens = tin + tout
+                raise err
         except httpx.TimeoutException as e:
             self._log(run_id, node, model, is_backup, None, None, t0, False, "timeout")
             raise LlmError("timeout", model) from e
@@ -258,10 +268,15 @@ class NimClient:
             models.append((self.s.model_backup, True))
 
         last: LlmError | None = None
+        spent = 0
         for m, is_backup in models:
             try:
-                return await self._one(node, m, is_backup, messages, schema, mode, run_id)
+                res = await self._one(node, m, is_backup, messages, schema, mode, run_id)
+                res.failed_tokens += spent
+                return res
             except LlmError as e:
+                spent += e.tokens
+                e.tokens = spent
                 last = e
                 # Only availability problems move to the backup. A schema failure would fail there too
                 # for the same prompt, and we would rather see it.
@@ -300,11 +315,17 @@ class NimClient:
                 + "\nReply again with only the corrected JSON object.",
             },
         ]
-        content2, tin2, tout2, ms2 = await self._post(
-            node, model, self._body(model, repair, schema, mode), run_id, is_backup
-        )
+        try:
+            content2, tin2, tout2, ms2 = await self._post(
+                node, model, self._body(model, repair, schema, mode), run_id, is_backup
+            )
+        except LlmError as e:
+            e.tokens += tin + tout
+            raise
         try:
             value = schema.model_validate(extract_json(content2))
         except (ValueError, ValidationError) as e:
-            raise LlmError("schema", model, msg=str(e)[:300]) from e
+            err2 = LlmError("schema", model, msg=str(e)[:300])
+            err2.tokens = tin + tout + tin2 + tout2
+            raise err2 from e
         return Result(value, model, is_backup, tin + tin2, tout + tout2, ms + ms2, True)

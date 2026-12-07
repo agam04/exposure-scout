@@ -163,6 +163,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
                 "plan": p0,
                 "original_plan": p0,
                 "plan_source": f"fallback ({e.kind})",
+                "tokens": state.get("tokens", 0) + e.tokens,
                 "errors": [*state.get("errors", []), f"plan:{e.kind}"],
             }
         p = res.value
@@ -180,7 +181,7 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             "plan": p1,
             "original_plan": p1,
             "plan_source": "llm",
-            "tokens": state.get("tokens", 0) + res.tokens_in + res.tokens_out,
+            "tokens": state.get("tokens", 0) + res.tokens,
         }
 
     async def run_research(state: RunState) -> dict[str, Any]:
@@ -274,11 +275,12 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
                     Judge,
                     run_id=state["run_id"],
                 )
-                tokens += res.tokens_in + res.tokens_out
+                tokens += res.tokens
                 if res.value.revise:
                     triggers = [{"type": "judge", "sub_question_id": None, "detail": res.value.reason}]
             except LlmError as e:
                 log.warning("judge failed", extra={"kind": e.kind})
+                tokens += e.tokens
         return {
             "triggers": triggers,
             "tokens": tokens,
@@ -312,9 +314,10 @@ def build_graph(deps: Deps, *, checkpointer: Any = None) -> CompiledStateGraph: 
             return {
                 "triggers": [],
                 "revisions": rev_no,
+                "tokens": state.get("tokens", 0) + e.tokens,
                 "errors": [*state.get("errors", []), f"revise:{e.kind}"],
             }
-        tokens = state.get("tokens", 0) + res.tokens_in + res.tokens_out
+        tokens = state.get("tokens", 0) + res.tokens
         # Code clamps the revision: caps, fresh ids, only queries that pass check_query and were not tried.
         room = max(0, s.max_subquestions - sum(1 for sq in before if sq["id"] not in state.get("done_sq", [])))
         new_sqs: list[dict[str, Any]] = []

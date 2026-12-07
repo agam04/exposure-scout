@@ -202,8 +202,9 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
                 )
             except LlmError as e:
                 errors.append(f"extract:{e.kind}")
+                tokens += e.tokens
                 continue
-            tokens += res.tokens_in + res.tokens_out
+            tokens += res.tokens
             cands += [c.model_dump() for c in res.value.candidates]
         return {"candidates": cands, "tokens": tokens, "errors": errors}
 
@@ -267,7 +268,7 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
                     Grade,
                     run_id=state["run_id"],
                 )
-                tokens += res.tokens_in + res.tokens_out
+                tokens += res.tokens
                 decision, reason = res.value.decision, res.value.reason
                 if decision == "refine":
                     refined = check_query(res.value.refined_query, tried)
@@ -275,6 +276,7 @@ def build_research_graph(deps: Deps) -> CompiledStateGraph:  # type: ignore[type
                         decision, reason = "give_up", f"{reason} (refined query rejected by code check)"
             except LlmError as e:
                 errors.append(f"grade:{e.kind}")
+                tokens += e.tokens
                 decision, reason = "give_up", f"grader failed: {e.kind}"
 
         record = {

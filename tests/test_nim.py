@@ -158,3 +158,32 @@ async def test_truncated_reply_falls_back_and_is_logged() -> None:
     res = await c.structured("extract", [{"role": "user", "content": "x"}], Out)
     assert res.is_backup
     assert (logger.records[0].error, logger.records[0].tokens_out) == ("truncated", 8192)
+
+
+def truncated(tin: int = 50, tout: int = 8192) -> httpx.Response:
+    return httpx.Response(
+        200,
+        json={
+            "choices": [{"message": {"content": '{"ans'}, "finish_reason": "length"}],
+            "usage": {"prompt_tokens": tin, "completion_tokens": tout},
+        },
+    )
+
+
+async def test_failed_attempt_tokens_count_toward_budget() -> None:
+    # Eval run 2026-12-07: two truncated calls spent 21,648 tokens that the run total (G5) never saw.
+    c, _ = client(
+        lambda r: truncated() if json.loads(r.content)["model"] == "primary/m" else reply('{"answer": "b", "n": 0}')
+    )
+    res = await c.structured("extract", [{"role": "user", "content": "x"}], Out)
+    assert res.is_backup and res.failed_tokens == 50 + 8192 and res.tokens == 15 + 50 + 8192
+
+    c2, _ = client(lambda r: truncated())  # primary and backup both truncated
+    with pytest.raises(LlmError) as ei:
+        await c2.structured("extract", [{"role": "user", "content": "x"}], Out)
+    assert ei.value.kind == "truncated" and ei.value.tokens == 2 * (50 + 8192)
+
+    c3, _ = client(lambda r: reply("not json at all"))  # schema failure after one repair
+    with pytest.raises(LlmError) as ei3:
+        await c3.structured("extract", [{"role": "user", "content": "x"}], Out)
+    assert ei3.value.kind == "schema" and ei3.value.tokens == 2 * 15

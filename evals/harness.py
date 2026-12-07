@@ -245,15 +245,18 @@ def cost(results_file: Path, price_per_mtok: float) -> Path:
     }
     total = sum(v["tokens_in"] + v["tokens_out"] for v in by_node.values())
     per_run = total / len(run_ids) if run_ids else 0
+    secs = [r["seconds"] for batch in data["per_run"] for r in batch if r.get("seconds") is not None]
+    secs_per_run = statistics.mean(secs) if secs else 180.0  # measured wall time per run; 180 s if absent
     assumptions = {
         "runs_per_week": 200,
         "nim": "free tier during the course (0 USD)",
         "priced_rate_usd_per_million_tokens": price_per_mtok,
-        "cloud_run": "1 vCPU / 1 GiB, ~3 min per run, instance-based billing (no CPU throttling); "
+        "cloud_run": f"1 vCPU / 1 GiB, {secs_per_run:.0f} s per run (measured mean wall time in this file), "
+        "instance-based billing (no CPU throttling), ignoring idle time and the free tier; "
         "us-west1 list price about 0.000018 USD per vCPU-second and 0.000002 USD per GiB-second",
         "neon": "free tier (0.5 GB storage) covers this data size",
     }
-    cr_secs = assumptions["runs_per_week"] * 180  # type: ignore[operator]
+    cr_secs = assumptions["runs_per_week"] * secs_per_run  # type: ignore[operator]
     weekly = {
         "llm_usd_at_priced_rate": round(per_run * assumptions["runs_per_week"] / 1e6 * price_per_mtok, 2),  # type: ignore[operator]
         "cloud_run_usd": round(cr_secs * (0.000018 + 0.000002), 2),
