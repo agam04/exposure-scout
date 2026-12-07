@@ -15,36 +15,75 @@
   - `agent`: plan, iterative research per sub-question (search, fetch, extract, verify, grade, refine), plan check
     and revision.
   - `single_shot`: one query, one fetch, one extraction, same G1 verifier. The baseline.
-- **Questions** (`evals/questions.yaml`): q01 "Which US companies disclose depending on TSMC for manufacturing?"
-  (TSM), q02 "Who relies on Corning as a supplier?" (GLW). Window 2024-01-01 to 2026-11-30.
-- **Runs:** 3 per mode per question, 2026-12-07 03:31 to 04:14, commit 9962747. Mean and standard deviation are
-  across runs of the per-run mean.
-- **Gold labels:** TODO. Precision, recall and relationship accuracy are computed only for labeled questions;
-  the current files have none, so those fields are null.
+- **Questions** (`evals/questions.yaml`): 6 targets, each asked as "Which companies disclose a supplier,
+  customer, partner or competitor relationship with X?": q01 TSMC, q02 Corning, q03 GlobalFoundries, q04 Amkor,
+  q05 ASML, q06 Wolfspeed. Window 2024-01-01 to 2026-11-30, forms 10-K, 10-Q, 20-F.
+- **Runs:** 3 per mode per question (36 runs), 2026-12-07 18:01 to 22:55, code at commit 1c9063e (the results
+  file says `1c9063e-dirty`; the only uncommitted file at the time was `docs/DEV_NOTES.md`). Mean and standard
+  deviation are across the 3 runs of the per-run mean over questions.
+- **Gold labels** (written by Claude Code at Agam's request; method in `docs/DEV_NOTES.md`):
+  1. Candidate sentences come from keyword search only (`scripts/label_helper.py`, no LLM), up to 25 filers per
+     target, saved in `evals/label_candidates/<TICKER>.md`.
+  2. Each sentence was read and judged, citing the accession: 96 judgments, committed (1c9063e) before any run
+     used them.
+  3. After the runs, every company a system found that had no label (12) was judged from its verified quote and
+     added with `pooled: true` (TREC-style pooling). Two existing labels were widened by one role each after reading
+     the agent's quote (Everspin: GlobalFoundries is also a licensee, so `customer`; Lattice: Amkor is called an
+     "assembly partner"), also marked `pooled: true`.
+  4. Final set: 108 judgments, 73 positive, 35 `none` (director bios, compensation peer groups, a lender, a bank
+     called "SB Corning", Lloyd's agents abbreviated "ASML").
+- **Scoring** (company level, `evals/harness.py` `score()`): precision = hits / (hits + companies judged `none`);
+  `precision_strict` also counts unjudged companies as wrong; recall = hits / judged positives; relationship
+  accuracy over the (company, role) pairs of hits. Anonymous customers ("Customer A") are not scored.
+- **Limits of the labels:** recall is relative to the labeled pool (the keyword candidates plus what either
+  system found), not to every filing on EDGAR, so it overstates true recall for both modes. Pooled judgments were
+  made after seeing system output, by the same labeler. Before pooling, precision_strict was 0.811 (agent) and
+  0.806 (single_shot); after pooling every found company is judged, so precision and precision_strict agree.
 
 ## 2. Quality and behavior results
 
-Files: `evals/results/2026-12-07_quality_agent_unlabeled.json`, `..._single_shot_unlabeled.json`.
+Files: `evals/results/2026-12-07_quality_agent_rescored.json`, `..._single_shot_rescored.json` (scores after
+pooling). The raw run files without `_rescored` hold the findings and the scores before pooling.
 
-| Metric | agent | single_shot |
+| Metric (mean, std over 3 runs) | agent | single_shot |
 |---|---|---|
-| Precision / recall / relationship accuracy | TODO (labels) | TODO (labels) |
-| Rounds per sub-question | 2.0 (std 0.6) | 1 |
-| Plan revisions per run | 2.0 (std 0.5) | 0 |
-| G1 drop share (candidates rejected by code) | 0.062 (std 0.019) | 0.0 |
-| Seconds per run | 411 (std 45) | 17 (std 13) |
+| Precision | 0.992 (0.014) | 0.967 (0.058) |
+| Recall | 0.556 (0.016) | 0.124 (0.012) |
+| Relationship accuracy | 0.961 (0.025) | 1.0 (0.0) |
+| G1 drop share (candidates rejected by code) | 0.040 (0.011) | 0.034 (0.006) |
+| Rounds per sub-question | 2.11 (0.10) | 1 |
+| Plan revisions per run | 2.33 (0.29) | 0 |
+| Tokens per run | 120,114 (14,480) | 5,747 (428) |
+| Seconds per run | 870 (56) | 48 (12) |
 | Run errors | 0 | 0 |
 
-Findings per run (distinct company/relationship pairs were read by hand against the quotes):
+Per question (mean of 3 runs):
 
-- q01 TSMC: agent 7 / 19 / 10 findings; single_shot 3 / 3 / 0.
-- q02 Corning: agent 8 / 5 / 9; single_shot 0 / 0 / 0.
+| Question | agent precision | agent recall | single_shot precision | single_shot recall |
+|---|---|---|---|---|
+| q01 TSMC | 1.0 | 0.394 | 1.0 | 0.136 |
+| q02 Corning | 1.0 | 0.542 | none found | 0.0 |
+| q03 GlobalFoundries | 1.0 | 0.521 | 1.0 | 0.167 |
+| q04 Amkor | 0.952 | 0.5 | 0.833 | 0.1 |
+| q05 ASML | 1.0 | 0.714 | 1.0 | 0.238 |
+| q06 Wolfspeed | 1.0 | 0.667 | 1.0 | 0.1 |
 
-Interpretation: single_shot finds the companies whose filings say "TSMC" next to "foundry" in the top hits. The
-agent finds more because the grader refines queries (`"TSMC" Arizona` then `TSMC sole source` then
-`TSMC single source` in run 36679073) and the plan checker adds sub-questions when a relationship comes back
-empty or flipped. On Corning, single_shot found nothing in 3 runs; the agent's revisions found competitors and
-suppliers. Variance is high: q01 agent run 2 used 94.9k tokens and found 19 findings.
+Interpretation:
+- **Precision is the same in both modes.** Both use the same G1 verifier (exact quote, date window, CIK, relationship
+  cue). The one company judged wrong in either mode is Innovative Solutions & Support for Amkor: a director bio
+  that calls Amkor "a supplier of outsourced semiconductor assembly and test services" (agent 1 of 3 runs,
+  single_shot 1 of 3).
+- **Recall is the difference: 0.556 vs 0.124, about 4.5x.** Single-shot makes one keyword query, so it only sees
+  filers whose sentences rank in the first hits. The agent plans one sub-question per relationship type, refines
+  queries when the grader says the evidence is thin, and revises the plan when a sub-question comes back empty or
+  flipped (2.33 revisions per run). On Corning, single-shot found no company in 3 runs; the agent found 54% of
+  the labeled ones.
+- **Relationship accuracy is lower for the agent (0.961)** because it reports more roles per company. Wrong
+  roles: 5E Advanced Materials (2 runs, supplies Corning, labeled as Corning supplying it), BorgWarner (1 run,
+  invested in Wolfspeed debt, labeled Wolfspeed a customer), RF Industries (1 run, Corning program member,
+  labeled supplier).
+- **Cost of the gain:** 21x the tokens and 18x the time per run.
+- **TSMC has the lowest agent recall (0.394)** and the largest labeled set (22 positives).
 
 ## 3. Memory results
 
@@ -95,7 +134,8 @@ Full list with causes: `evals/failure_modes.md`. Main ones:
 | Failure | Trigger | Mitigation |
 |---|---|---|
 | Wrong relationship direction (Intel "shift manufacturing to ... TSMC" labeled customer) | Model labels the relationship from the wrong side | G1 relationship cue check: the quote must contain wording for the claimed role. Drops the 3 mislabels in run 36679073 |
-| Direction errors the cue check cannot see (ASE, 5E Advanced Materials, ThermoGenesis) | "supply" matches both directions | Not fixed: needs subject/object reading. Human approval gate excludes them (5 excluded in run 36679073) |
+| Direction errors the cue check cannot see (ASE, 5E Advanced Materials, ThermoGenesis, BorgWarner) | "supply" matches both directions | Not fixed: needs subject/object reading. Human approval gate excludes them (5 excluded in run 36679073). Measured cost: relationship accuracy 0.961 in the labeled eval |
+| Incidental mention passes as a relationship (director bio calling Amkor "a supplier") | The cue word is in the sentence but describes the target in general | Not fixed. 1 false positive in 3 runs per mode on q04; the approval gate is the backstop |
 | Name collisions (Owens Corning, Dow Corning counted as Corning) | Keyword search on a short name | Mask colliding registrant names (from SEC titles) and a static non-registrant list; skip their filings |
 | Plan direction inverted, revisions exploding (121k tokens) | Planner prompt ambiguity | Direction examples in the prompt; at most 2 new sub-questions per revision (next run 80.8k tokens) |
 | Truncated reasoning replies | Reasoning models use all output tokens | Fall back to backup model; since 0c7c082 their tokens count toward the G5 budget |
@@ -104,19 +144,25 @@ Full list with causes: `evals/failure_modes.md`. Main ones:
 
 ## 7. Cost
 
-Files: `evals/results/2026-12-07_cost_agent_unlabeled.json`, `..._single_shot_unlabeled.json`.
+Files: `evals/results/2026-12-07_cost_agent.json`, `..._single_shot.json` (the labeled run, 6 questions).
 
 | | agent | single_shot |
 |---|---|---|
-| LLM tokens per session (from llm_calls, incl. failed attempts) | 69,325 | 3,382 |
-| LLM cost per week at 200 sessions, stated 0.60 USD per million tokens | 8.32 USD | 0.41 USD |
-| Cloud Run per week (1 vCPU / 1 GiB, measured 411 s / 17 s per run) | 1.64 USD | 0.07 USD |
+| LLM tokens per session (from llm_calls, incl. failed attempts) | 120,114 | 5,747 |
+| LLM cost per week at 200 sessions, stated 0.60 USD per million tokens | 14.41 USD | 0.69 USD |
+| Cloud Run per week (1 vCPU / 1 GiB, measured 870 s / 48 s per run) | 3.48 USD | 0.19 USD |
 | NIM during the course | 0 (free tier) | 0 |
 | Neon | 0 (free tier) | 0 |
 
 The 0.60 USD/Mtok rate is an assumption for a paid hosted model of this size, not a quoted price.
 
+Where the agent's tokens go (agent cost file, 18 runs): extract 1.43M of 2.16M tokens (636 calls), grade 0.44M,
+revise 0.22M, plan 0.05M, judge 0.02M. Extract had 106 failed primary calls, 103 answered by the backup model.
+The labeled questions cost more than the earlier unlabeled ones (69,325 tokens per run) because asking for all
+four relationship types gives the plan more sub-questions (4 to 10 per run).
+
 ## 8. TODO before submitting
 
-- Gold labels in `evals/questions.yaml`, then rerun section 2 to fill precision/recall.
+- Agam: check the gold labels (`evals/questions.yaml`, especially the 14 `pooled: true` entries) and say so in the
+  report, since Claude Code wrote them.
 - Final wording by Agam.

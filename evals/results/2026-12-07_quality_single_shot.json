@@ -1,0 +1,1010 @@
+{
+  "run_at_utc": "2026-12-07T18:15:43.280091+00:00",
+  "commit": "1c9063e-dirty",
+  "mode": "single_shot",
+  "tag": null,
+  "runs": 3,
+  "questions": 6,
+  "labeled": 6,
+  "models": {
+    "plan": "nvidia/nemotron-3-ultra-550b-a55b",
+    "extract": "minimaxai/minimax-m3.1-flash",
+    "grade": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "backup": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "summary": {
+    "precision": {
+      "mean": 0.967,
+      "std": 0.058,
+      "n": 3
+    },
+    "precision_strict": {
+      "mean": 0.806,
+      "std": 0.048,
+      "n": 3
+    },
+    "recall": {
+      "mean": 0.15,
+      "std": 0.014,
+      "n": 3
+    },
+    "relationship_accuracy": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 3
+    },
+    "g1_drop_share": {
+      "mean": 0.034,
+      "std": 0.006,
+      "n": 3
+    },
+    "rounds_per_sub_question": {
+      "mean": 1,
+      "std": 0.0,
+      "n": 3
+    },
+    "revisions_per_run": {
+      "mean": 0,
+      "std": 0.0,
+      "n": 3
+    },
+    "tokens_per_run": {
+      "mean": 5747.389,
+      "std": 427.975,
+      "n": 3
+    },
+    "seconds_per_run": {
+      "mean": 47.861,
+      "std": 11.513,
+      "n": 3
+    },
+    "errors": 0,
+    "by_question": {
+      "q01": {
+        "precision": 1.0,
+        "precision_strict": 1.0,
+        "recall": 0.136
+      },
+      "q02": {
+        "precision": null,
+        "precision_strict": 0.0,
+        "recall": 0.0
+      },
+      "q03": {
+        "precision": 1.0,
+        "precision_strict": 1.0,
+        "recall": 0.222
+      },
+      "q04": {
+        "precision": 0.833,
+        "precision_strict": 0.833,
+        "recall": 0.1
+      },
+      "q05": {
+        "precision": 1.0,
+        "precision_strict": 1.0,
+        "recall": 0.278
+      },
+      "q06": {
+        "precision": 1.0,
+        "precision_strict": 1.0,
+        "recall": 0.167
+      }
+    }
+  },
+  "per_run": [
+    [
+      {
+        "id": "q01",
+        "run_id": "135d96ed-9f72-4f6e-82c3-30740c5d97ff",
+        "seconds": 49.7,
+        "tokens": 7515,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 7,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Butterfly Network, Inc.",
+            "exposed_cik": "0001804176",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-25-009036"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-010722"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.136,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1126741",
+            "1804176",
+            "890394"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1038074",
+            "1383395",
+            "1413447",
+            "1451809",
+            "1500412",
+            "1556898",
+            "1730168",
+            "1807794",
+            "1821769",
+            "1835632",
+            "2021728",
+            "2058873",
+            "2488",
+            "319201",
+            "50863",
+            "6281",
+            "704532",
+            "764622",
+            "97210"
+          ]
+        }
+      },
+      {
+        "id": "q02",
+        "run_id": "a4b89fa5-6973-4b22-ba19-e5e309fe1118",
+        "seconds": 15.7,
+        "tokens": 2840,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 0,
+        "g1_dropped": 0,
+        "g1_drop_share": null,
+        "g2_flagged": 0,
+        "findings": [],
+        "budget_exceeded": false,
+        "score": {
+          "precision": null,
+          "precision_strict": 0.0,
+          "recall": 0.0,
+          "relationship_accuracy": null,
+          "true_positives": [],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1000230",
+            "1001902",
+            "1769116",
+            "796505",
+            "811212"
+          ]
+        }
+      },
+      {
+        "id": "q03",
+        "run_id": "a5fb6a44-a871-4639-bdaa-8c58f294b93e",
+        "seconds": 46.2,
+        "tokens": 8698,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 7,
+        "g1_dropped": 1,
+        "g1_drop_share": 0.143,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "CIRRUS LOGIC, INC.",
+            "exposed_cik": "0000772406",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000772406-26-000037"
+          },
+          {
+            "exposed_company": "EVERSPIN TECHNOLOGIES INC.",
+            "exposed_cik": "0001438423",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-25-001827"
+          },
+          {
+            "exposed_company": "EVERSPIN TECHNOLOGIES INC.",
+            "exposed_cik": "0001438423",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0001558370-25-001827"
+          },
+          {
+            "exposed_company": "ADVANCED MICRO DEVICES INC",
+            "exposed_cik": "0000002488",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000002488-24-000012"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.25,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1438423",
+            "2488",
+            "772406"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1173489",
+            "1819974",
+            "1821769",
+            "1861841",
+            "1915403",
+            "50863",
+            "882508",
+            "928876",
+            "932787"
+          ]
+        }
+      },
+      {
+        "id": "q04",
+        "run_id": "6f104fd9-0b42-45cd-b2f0-d26d411dd494",
+        "seconds": 11.1,
+        "tokens": 3258,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 2,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "INNOVATIVE SOLUTIONS & SUPPORT INC",
+            "exposed_cik": "0000836690",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001104659-24-007805"
+          },
+          {
+            "exposed_company": "QUICKLOGIC Corp",
+            "exposed_cik": "0000882508",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001437749-26-036315"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 0.5,
+          "precision_strict": 0.5,
+          "recall": 0.1,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "882508"
+          ],
+          "judged_wrong": [
+            "836690"
+          ],
+          "unjudged": [],
+          "missed": [
+            "1114925",
+            "1123134",
+            "1438423",
+            "1730168",
+            "1736297",
+            "1807794",
+            "772406",
+            "804328",
+            "855658"
+          ]
+        }
+      },
+      {
+        "id": "q05",
+        "run_id": "10808763-2e3e-450e-a2e7-008ef2ecca76",
+        "seconds": 62.4,
+        "tokens": 6787,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 1,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "ICHOR HOLDINGS, LTD.",
+            "exposed_cik": "0001652535",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0001628280-24-006527"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.167,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1652535"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1109345",
+            "1164863",
+            "1275014",
+            "319201",
+            "50863"
+          ]
+        }
+      },
+      {
+        "id": "q06",
+        "run_id": "e5939b32-974d-4c07-9e82-999f4584d501",
+        "seconds": 23.6,
+        "tokens": 4207,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 1,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "CHARLES & COLVARD LTD",
+            "exposed_cik": "0001015155",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001140361-25-028619"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.167,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1015155"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1097864",
+            "1604778",
+            "1616533",
+            "820318",
+            "908255"
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "id": "q01",
+        "run_id": "89a5dc56-9a8d-46b9-9bb3-9c2626466bae",
+        "seconds": 63.0,
+        "tokens": 9256,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 11,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Butterfly Network, Inc.",
+            "exposed_cik": "0001804176",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-25-009036"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-010722"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.136,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1126741",
+            "1804176",
+            "890394"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1038074",
+            "1383395",
+            "1413447",
+            "1451809",
+            "1500412",
+            "1556898",
+            "1730168",
+            "1807794",
+            "1821769",
+            "1835632",
+            "2021728",
+            "2058873",
+            "2488",
+            "319201",
+            "50863",
+            "6281",
+            "704532",
+            "764622",
+            "97210"
+          ]
+        }
+      },
+      {
+        "id": "q02",
+        "run_id": "247f2ba6-3963-4fc8-8995-e34515ba8ea6",
+        "seconds": 11.2,
+        "tokens": 2553,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 0,
+        "g1_dropped": 0,
+        "g1_drop_share": null,
+        "g2_flagged": 0,
+        "findings": [],
+        "budget_exceeded": false,
+        "score": {
+          "precision": null,
+          "precision_strict": 0.0,
+          "recall": 0.0,
+          "relationship_accuracy": null,
+          "true_positives": [],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1000230",
+            "1001902",
+            "1769116",
+            "796505",
+            "811212"
+          ]
+        }
+      },
+      {
+        "id": "q03",
+        "run_id": "a33d7e08-de8d-4d5c-8ce4-bdd6feb683ae",
+        "seconds": 56.5,
+        "tokens": 6212,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 6,
+        "g1_dropped": 1,
+        "g1_drop_share": 0.167,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "CIRRUS LOGIC, INC.",
+            "exposed_cik": "0000772406",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000772406-26-000037"
+          },
+          {
+            "exposed_company": "EVERSPIN TECHNOLOGIES INC.",
+            "exposed_cik": "0001438423",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-25-001827"
+          },
+          {
+            "exposed_company": "EVERSPIN TECHNOLOGIES INC.",
+            "exposed_cik": "0001438423",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0001558370-25-001827"
+          },
+          {
+            "exposed_company": "ADVANCED MICRO DEVICES INC",
+            "exposed_cik": "0000002488",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000002488-24-000012"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.25,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1438423",
+            "2488",
+            "772406"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1173489",
+            "1819974",
+            "1821769",
+            "1861841",
+            "1915403",
+            "50863",
+            "882508",
+            "928876",
+            "932787"
+          ]
+        }
+      },
+      {
+        "id": "q04",
+        "run_id": "94dbd6c3-0df7-42b9-99eb-27ce1f2ddcea",
+        "seconds": 108.8,
+        "tokens": 5825,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 1,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "QUICKLOGIC Corp",
+            "exposed_cik": "0000882508",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001437749-26-036315"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.1,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "882508"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1114925",
+            "1123134",
+            "1438423",
+            "1730168",
+            "1736297",
+            "1807794",
+            "772406",
+            "804328",
+            "855658"
+          ]
+        }
+      },
+      {
+        "id": "q05",
+        "run_id": "d2441258-c90a-41fc-95ae-bc4cfcbb679a",
+        "seconds": 63.9,
+        "tokens": 4665,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 4,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "ICHOR HOLDINGS, LTD.",
+            "exposed_cik": "0001652535",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0001628280-24-006527"
+          },
+          {
+            "exposed_company": "Ultra Clean Holdings, Inc.",
+            "exposed_cik": "0001275014",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0001628280-25-020658"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.333,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1275014",
+            "1652535"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1109345",
+            "1164863",
+            "319201",
+            "50863"
+          ]
+        }
+      },
+      {
+        "id": "q06",
+        "run_id": "a32cd699-5fb3-4ef0-b04c-eda968620673",
+        "seconds": 35.4,
+        "tokens": 4207,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 1,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "CHARLES & COLVARD LTD",
+            "exposed_cik": "0001015155",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001140361-25-028619"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.167,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1015155"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1097864",
+            "1604778",
+            "1616533",
+            "820318",
+            "908255"
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "id": "q01",
+        "run_id": "4b337073-4472-4655-a12b-a2f5b27e3ad0",
+        "seconds": 72.3,
+        "tokens": 9233,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 11,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "Butterfly Network, Inc.",
+            "exposed_cik": "0001804176",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001628280-25-009036"
+          },
+          {
+            "exposed_company": "GSI TECHNOLOGY INC",
+            "exposed_cik": "0001126741",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001558370-24-010722"
+          },
+          {
+            "exposed_company": "Peraso Inc.",
+            "exposed_cik": "0000890394",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001213900-24-068354"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.136,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1126741",
+            "1804176",
+            "890394"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1038074",
+            "1383395",
+            "1413447",
+            "1451809",
+            "1500412",
+            "1556898",
+            "1730168",
+            "1807794",
+            "1821769",
+            "1835632",
+            "2021728",
+            "2058873",
+            "2488",
+            "319201",
+            "50863",
+            "6281",
+            "704532",
+            "764622",
+            "97210"
+          ]
+        }
+      },
+      {
+        "id": "q02",
+        "run_id": "af3f8ddf-9815-441b-a2ff-dc0aaf41deef",
+        "seconds": 20.0,
+        "tokens": 1590,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 0,
+        "g1_dropped": 0,
+        "g1_drop_share": null,
+        "g2_flagged": 0,
+        "findings": [],
+        "budget_exceeded": false,
+        "score": {
+          "precision": null,
+          "precision_strict": 0.0,
+          "recall": 0.0,
+          "relationship_accuracy": null,
+          "true_positives": [],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1000230",
+            "1001902",
+            "1769116",
+            "796505",
+            "811212"
+          ]
+        }
+      },
+      {
+        "id": "q03",
+        "run_id": "726d52f5-ea01-4a9d-b0fa-c417849bcb82",
+        "seconds": 120.3,
+        "tokens": 14459,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 5,
+        "g1_dropped": 1,
+        "g1_drop_share": 0.2,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "CIRRUS LOGIC, INC.",
+            "exposed_cik": "0000772406",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000772406-26-000037"
+          },
+          {
+            "exposed_company": "CIRRUS LOGIC, INC.",
+            "exposed_cik": "0000772406",
+            "exposed_status": "resolved",
+            "target_role": "partner",
+            "accession": "0000772406-26-000037"
+          },
+          {
+            "exposed_company": "ADVANCED MICRO DEVICES INC",
+            "exposed_cik": "0000002488",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0000002488-24-000012"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.167,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "2488",
+            "772406"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1173489",
+            "1438423",
+            "1819974",
+            "1821769",
+            "1861841",
+            "1915403",
+            "50863",
+            "882508",
+            "928876",
+            "932787"
+          ]
+        }
+      },
+      {
+        "id": "q04",
+        "run_id": "0c0bfde8-ad05-4297-b095-7626ba0e25d5",
+        "seconds": 21.2,
+        "tokens": 3209,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 1,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "QUICKLOGIC Corp",
+            "exposed_cik": "0000882508",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001437749-26-036315"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.1,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "882508"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1114925",
+            "1123134",
+            "1438423",
+            "1730168",
+            "1736297",
+            "1807794",
+            "772406",
+            "804328",
+            "855658"
+          ]
+        }
+      },
+      {
+        "id": "q05",
+        "run_id": "abc8a7f5-421a-44c5-9231-c7d30101f83c",
+        "seconds": 54.8,
+        "tokens": 4726,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 5,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "ICHOR HOLDINGS, LTD.",
+            "exposed_cik": "0001652535",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0001628280-24-006527"
+          },
+          {
+            "exposed_company": "Ultra Clean Holdings, Inc.",
+            "exposed_cik": "0001275014",
+            "exposed_status": "resolved",
+            "target_role": "customer",
+            "accession": "0001628280-25-020658"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.333,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1275014",
+            "1652535"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1109345",
+            "1164863",
+            "319201",
+            "50863"
+          ]
+        }
+      },
+      {
+        "id": "q06",
+        "run_id": "d20de1d8-967d-42f2-88bd-6704cebbd8ac",
+        "seconds": 25.4,
+        "tokens": 4213,
+        "revisions": 0,
+        "sub_questions": 1,
+        "rounds_per_sub_question": 1,
+        "candidates": 1,
+        "g1_dropped": 0,
+        "g1_drop_share": 0.0,
+        "g2_flagged": 0,
+        "findings": [
+          {
+            "exposed_company": "CHARLES & COLVARD LTD",
+            "exposed_cik": "0001015155",
+            "exposed_status": "resolved",
+            "target_role": "supplier",
+            "accession": "0001140361-25-028619"
+          }
+        ],
+        "budget_exceeded": false,
+        "score": {
+          "precision": 1.0,
+          "precision_strict": 1.0,
+          "recall": 0.167,
+          "relationship_accuracy": 1.0,
+          "true_positives": [
+            "1015155"
+          ],
+          "judged_wrong": [],
+          "unjudged": [],
+          "missed": [
+            "1097864",
+            "1604778",
+            "1616533",
+            "820318",
+            "908255"
+          ]
+        }
+      }
+    ]
+  ]
+}

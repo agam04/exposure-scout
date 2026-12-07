@@ -53,6 +53,13 @@ Observed side effects:
 - One single_shot run got 0 EDGAR hits for `"TSMC"` with no error, minutes after the same query returned hits. Single-shot has no retry, so it reported nothing. Not reproduced.
 - Direction errors that pass G1: 5E Advanced Materials and ThermoGenesis (both supply Corning; labeled as Corning supplying them).
 
+## Labeled eval 2026-12-07 (6 questions, 3 runs per mode; evals/results/2026-12-07_quality_*_rescored.json)
+
+- Incidental mention passes G1: a director bio says Amkor is "a supplier of outsourced semiconductor assembly and test services", so Innovative Solutions & Support was reported as an Amkor relationship (1 of 3 runs in each mode). The relationship cue word is present but describes Amkor in general. Not fixed; the approval gate is the backstop.
+- Direction and role errors that pass G1 (agent relationship accuracy 0.961): 5E Advanced Materials (2 runs, supplies Corning, labeled as Corning supplying it), BorgWarner (1 run, invested in Wolfspeed debt and buys capacity, labeled Wolfspeed a customer), RF Industries (1 run, Corning program member labeled supplier).
+- Single-shot found no company for Corning in all 3 runs (recall 0). Its one query `"Corning"` had 457 hits; it fetched 2 documents (Corning's own filing and a Masonite filing), read 4 passages and got 0 candidates. One query, no refinement.
+- NIM availability: 106 of 636 extract calls failed on the primary model; 103 were answered by the backup. 0 run errors.
+
 ## Known limitations (from design, not yet measured)
 
 - EDGAR full-text search matches words, not meaning. A filer that describes TSMC only as "our foundry partner" is invisible to keyword queries.

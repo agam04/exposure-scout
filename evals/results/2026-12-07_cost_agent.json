@@ -1,0 +1,63 @@
+{
+  "run_at_utc": "2026-12-07T22:57:40.587002+00:00",
+  "commit": "1c9063e-dirty",
+  "from": "2026-12-07_quality_agent.json",
+  "runs": 18,
+  "tokens_total": 2162050,
+  "tokens_per_run": 120114,
+  "by_node": {
+    "extract": {
+      "calls": 636,
+      "tokens_in": 1063516,
+      "tokens_out": 370351,
+      "avg_latency_ms": 10280,
+      "failed_calls": 106,
+      "backup_calls": 103
+    },
+    "grade": {
+      "calls": 252,
+      "tokens_in": 96826,
+      "tokens_out": 343411,
+      "avg_latency_ms": 13279,
+      "failed_calls": 1,
+      "backup_calls": 0
+    },
+    "judge": {
+      "calls": 5,
+      "tokens_in": 6145,
+      "tokens_out": 10496,
+      "avg_latency_ms": 18167,
+      "failed_calls": 0,
+      "backup_calls": 0
+    },
+    "plan": {
+      "calls": 22,
+      "tokens_in": 8508,
+      "tokens_out": 40061,
+      "avg_latency_ms": 45723,
+      "failed_calls": 4,
+      "backup_calls": 4
+    },
+    "revise": {
+      "calls": 55,
+      "tokens_in": 58157,
+      "tokens_out": 164579,
+      "avg_latency_ms": 60869,
+      "failed_calls": 15,
+      "backup_calls": 13
+    }
+  },
+  "weekly_estimate": {
+    "llm_usd_at_priced_rate": 14.41,
+    "cloud_run_usd": 3.48,
+    "neon_usd": 0.0,
+    "nim_usd_free_tier": 0.0
+  },
+  "assumptions": {
+    "runs_per_week": 200,
+    "nim": "free tier during the course (0 USD)",
+    "priced_rate_usd_per_million_tokens": 0.6,
+    "cloud_run": "1 vCPU / 1 GiB, 870 s per run (measured mean wall time in this file), instance-based billing (no CPU throttling), ignoring idle time and the free tier; us-west1 list price about 0.000018 USD per vCPU-second and 0.000002 USD per GiB-second",
+    "neon": "free tier (0.5 GB storage) covers this data size"
+  }
+}

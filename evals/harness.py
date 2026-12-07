@@ -85,7 +85,7 @@ def score(findings: list[dict[str, Any]], gold: list[dict[str, Any]]) -> dict[st
     pairs = [(k, r) for k in hit for r in pred[k]]
     return {
         "precision": round(len(hit) / (len(hit) + len(wrong)), 3) if hit or wrong else None,
-        "precision_strict": round(len(hit) / len(pred), 3) if pred else 0.0,
+        "precision_strict": round(len(hit) / len(pred), 3) if pred else None,  # no predictions: undefined
         "recall": round(len(hit) / len(want), 3) if want else None,
         "relationship_accuracy": round(sum(r in want[k] for k, r in pairs) / len(pairs), 3) if pairs else None,
         "true_positives": sorted(hit),

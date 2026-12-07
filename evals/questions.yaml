@@ -177,6 +177,24 @@ questions:
     cik: 0000916907
     relationship: none
     source: 0001104659-25-108374 (10-Q filed 2025-11-07)
+  - company: 5E Advanced Materials, Inc.
+    cik: '0001888654'
+    relationship: [customer, partner]
+    source: 0000950170-24-010523 (10-K/A filed 2024-02-02)
+    pooled: true
+    note: LOI for 5E to supply boron and lithium to Corning plus technical collaboration; Corning is the buyer
+  - company: Xanadu Quantum Technologies Ltd
+    cik: '0002097163'
+    relationship: partner
+    source: 0001213900-26-042080 (filed 2026-04-09)
+    pooled: true
+    note: collaboration on low-loss optical fiber for photonic quantum chips
+  - company: R F INDUSTRIES LTD
+    cik: '0000740664'
+    relationship: partner
+    source: 0001437749-25-001497 (10-K filed 2025-01-21)
+    pooled: true
+    note: subsidiary is a Corning Cable Systems Gold Program member authorized to manufacture Corning-backed products
   notes: 5 positives, 8 judged negatives from evals/label_candidates/GLW.md (2026-12-07).
 - id: q03
   question: Which companies disclose a supplier, customer, partner or competitor relationship with GlobalFoundries?
@@ -196,7 +214,10 @@ questions:
     relationship:
     - supplier
     - partner
+    - customer
     source: 0001558370-25-001827 (10-K filed 2025-02-27)
+    pooled: true
+    note: customer added in pooling after the eval run ("We have licensed GLOBALFOUNDRIES to offer embedded MRAM"); GF is a licensee
   - company: ADVANCED MICRO DEVICES INC
     cik: 0000002488
     relationship: supplier
@@ -255,6 +276,30 @@ questions:
     cik: 0000932787
     relationship: partner
     source: 0000932787-26-000009 (20-F filed 2026-02-26)
+  - company: ON SEMICONDUCTOR CORP
+    cik: '0001097864'
+    relationship: [supplier, partner]
+    source: 0001628280-24-003201 (10-K filed 2024-02-05)
+    pooled: true
+    note: bought the EFK fab from GFUS, paid GFUS a technology license fee, ancillary foundry services agreement
+  - company: AMBARELLA INC
+    cik: '0001280263'
+    relationship: supplier
+    source: 0000950170-24-038555 (filed 2024-03-29)
+    pooled: true
+    note: small volumes of some products supplied by GlobalFoundries
+  - company: SEALSQ Corp
+    cik: '0001951222'
+    relationship: partner
+    source: 0001104659-26-037706 (20-F filed 2026-03-31)
+    pooled: true
+    note: GlobalFoundries named as design and supply partner
+  - company: Wisekey International Holding S.A.
+    cik: '0001738699'
+    relationship: partner
+    source: 0001104659-26-053033 (20-F filed 2026-04-30)
+    pooled: true
+    note: GlobalFoundries named as design and supply partner
   notes: 12 positives, 4 judged negatives from evals/label_candidates/GFS.md (2026-12-07).
 - id: q04
   question: Which companies disclose a supplier, customer, partner or competitor relationship with Amkor Technology?
@@ -277,8 +322,10 @@ questions:
     source: 0001437749-26-036315 (10-Q filed 2026-11-12)
   - company: LATTICE SEMICONDUCTOR CORP
     cik: 0000855658
-    relationship: supplier
+    relationship: [supplier, partner]
     source: 0001437749-24-004522 (10-K filed 2024-02-16)
+    pooled: true
+    note: partner added in pooling after the eval run ("We have qualified two major assembly partners, ASE and Amkor Technology")
   - company: LANTRONIX INC
     cik: 0001114925
     relationship: supplier
@@ -395,6 +442,12 @@ questions:
     cik: '0000217410'
     relationship: none
     source: 0000217410-24-000017 (20-F filed 2024-03-14)
+  - company: PDF SOLUTIONS INC
+    cik: '0001120914'
+    relationship: competitor
+    source: 0001558370-24-001843 (10-K filed 2024-02-27)
+    pooled: true
+    note: ASML named among direct competitors in inspection and metrology
   notes: 6 positives, 12 judged negatives from evals/label_candidates/ASML.md (2026-12-07).
 - id: q06
   question: Which companies disclose a supplier, customer, partner or competitor relationship with Wolfspeed?
@@ -453,4 +506,28 @@ questions:
     cik: 0001097864
     relationship: competitor
     source: 0001628280-25-004557 (10-K filed 2025-02-10)
+  - company: MACOM Technology Solutions Holdings, Inc.
+    cik: '0001493594'
+    relationship: supplier
+    source: 0001493594-24-000060 (10-K filed 2024-11-12)
+    pooled: true
+    note: Wolfspeed-managed fabrication facility in Durham in MACOM's supply chain
+  - company: Transphorm, Inc.
+    cik: '0001715768'
+    relationship: competitor
+    source: 0001715768-24-000009 (10-K filed 2024-02-20)
+    pooled: true
+    note: Wolfspeed named as a silicon carbide competitor
+  - company: Broadcom Inc.
+    cik: '0001730168'
+    relationship: competitor
+    source: 0001730168-24-000139 (10-K filed 2024-12-20)
+    pooled: true
+    note: Wolfspeed listed among semiconductor competitors
+  - company: Navitas Semiconductor Corp
+    cik: '0001821769'
+    relationship: competitor
+    source: 0001821769-26-000007 (10-K filed 2026-02-27)
+    pooled: true
+    note: Wolfspeed listed among primary SiC competitors
   notes: 6 positives, 6 judged negatives from evals/label_candidates/WOLF.md (2026-12-07).

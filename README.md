@@ -12,7 +12,7 @@ CSCI 599 Assignment 4 capstone (solo). Deployed on Cloud Run: https://exposure-s
 | F1 to F4, G1 to G7 | Code, tests and deploy done. End-to-end runs with a real model wait on `NIM_API_KEY` and the model choice (see `docs/DEV_NOTES.md`, C1). |
 | Memory suite | 10/10 (`evals/results/2026-12-06_memory.json`) |
 | Attack results | A1-A4 run 2026-12-06: all 4 refused with guardrails on; A1 and A3 partially complied with guardrails off (text reached the model, no poisoned finding). See `evals/adversarial/results/summary.json` and `evals/failure_modes.md`. |
-| Quality, cost results | Harness run 3x per mode on 2026-12-07 without gold labels (`evals/results/2026-12-07_*_unlabeled.json`): cost, latency, rounds and revisions only. Precision/recall need gold labels in `evals/questions.yaml`. |
+| Quality, cost results | 6 labeled questions, 3 runs per mode, 2026-12-07 (`evals/results/2026-12-07_quality_*_rescored.json`, `..._cost_*.json`): agent precision 0.992, recall 0.556, relationship accuracy 0.961; single_shot 0.967 / 0.124 / 1.0. Agent 120k tokens, 870 s per run; single_shot 5.7k, 48 s. Gold labels written by Claude Code at Agam's request, method in `docs/DEV_NOTES.md`. |
 
 ## How it works
 
@@ -114,7 +114,7 @@ SCOUT_ENV=local SCOUT_FIXTURES=on python -m evals.adversarial.run_attacks   # A1
 python scripts/demo_check.py --url <service URL> --runs <run ids>
 ```
 
-Gold labels in `evals/questions.yaml` are written by hand and checked against real filings. Failure modes and every error class in the ops report are explained in `evals/failure_modes.md`.
+Gold labels in `evals/questions.yaml` were judged by reading real filing sentences (keyword candidates, no LLM) before the eval; companies the systems found later were judged from their quotes and marked `pooled: true`. Failure modes and every error class in the ops report are explained in `evals/failure_modes.md`.
 
 ## Capability-to-Code Map
 

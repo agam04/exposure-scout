@@ -38,3 +38,10 @@ def test_score_counts_judged_and_unjudged_separately() -> None:
 
 def test_no_gold_means_no_score() -> None:
     assert score([f("X", "1", "supplier")], []) is None
+
+
+def test_empty_output_has_undefined_precision() -> None:
+    s = score([], GOLD)
+    assert s is not None
+    assert s["precision"] is None and s["precision_strict"] is None  # nothing predicted: not "0% correct"
+    assert s["recall"] == 0.0
