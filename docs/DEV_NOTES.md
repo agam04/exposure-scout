@@ -211,6 +211,7 @@ Raw log, appended by Claude Code after each phase. Facts only. Agam turns this i
   - Final label set: 108 judgments, 73 positive, 35 none, 14 pooled. Recall is relative to that pool, not to all of EDGAR.
   - Agent tokens went from 69k (unlabeled questions) to 120k per run: asking for all four relationship types gives 4 to 10 sub-questions. Extract is 1.43M of 2.16M tokens; 106 extract calls failed on the primary model and 103 went to the backup.
 
+- PROCESS_LOG.md (2026-12-07): Agam said the course allows an AI draft in his tone (Piazza) and asked me to write it. Drafted from these notes, 289 words, with a line in the log disclosing that Claude Code drafted it and he edited it. The slide deck (15 slides, all 5 required topics) was built as a Slides artifact from the results files.
 ## Waiting on Agam (as of 2026-12-06 02:30 UTC)
 1. NIM_API_KEY in .env, then `python scripts/push_secrets.py NIM_API_KEY` and `python scripts/llm_smoke.py --n 5`; pick MODEL_PLAN / MODEL_EXTRACT / MODEL_GRADE / MODEL_BACKUP from evals/results/<date>_llm_smoke.json; put them in .env; redeploy.
 2. Gold labels in evals/questions.yaml (about 25, `relationship` = what the target is to that company) and 3 demo questions.
