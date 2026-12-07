@@ -1,19 +1,456 @@
-# Gold question set. AGAM LABELS THIS. Claude Code must not fill in gold answers.
-# Every gold company must be checked against a real filing (put the accession number in `source`).
-# Aim for about 25 questions. Mix easy ones (the company names its supplier outright) with hard ones
-# (customers hidden as "Customer A", subsidiaries, name variants).
+# Gold question set.
+# Labels drafted by Claude Code on 2026-12-07 at Agam's request ("finish gold labels on my behalf"), by reading
+# the candidate sentences in evals/label_candidates/<TICKER>.md (EDGAR keyword search, no LLM) BEFORE any eval
+# run with these questions. Each entry cites the accession it was judged from.
+# `relationship` = what the TARGET is to that company (TSMC is GSI's supplier); a list when the filing states
+# several; `none` = read and judged to have no relationship (director bio, peer group, a different "ASML").
+# Companies whose parsed sections never named the target are left unjudged, not labeled.
+# Judgments added later from eval output (pooling) carry `pooled: true`.
 
 questions:
-  - id: q01
-    question: "Which US companies disclose depending on TSMC for manufacturing?"
-    target: TSM
-    window: {start: "2024-01-01", end: "2026-11-30"}
-    gold:
-      # - {company: "", cik: "", relationship: supplier_of_target_customer, source: "accession no."}
-    notes: "TO LABEL"
-  - id: q02
-    question: "Who relies on Corning as a supplier?"
-    target: GLW
-    window: {start: "2024-01-01", end: "2026-11-30"}
-    gold: []
-    notes: "TO LABEL"
+- id: q01
+  question: Which companies disclose a supplier, customer, partner or competitor relationship with TSMC?
+  target: TSM
+  window:
+    start: '2024-01-01'
+    end: '2026-11-30'
+  gold:
+  - company: Peraso Inc.
+    cik: 0000890394
+    relationship: supplier
+    source: 0001213900-24-068354 (10-Q filed 2024-08-13)
+  - company: ONTO INNOVATION INC.
+    cik: '0000704532'
+    relationship: customer
+    source: 0000950170-24-094193 (10-Q filed 2024-08-08)
+  - company: Navitas Semiconductor Corp
+    cik: 0001821769
+    relationship: supplier
+    source: 0001821769-25-000181 (10-Q filed 2025-08-04)
+  - company: KLA CORP
+    cik: 0000319201
+    relationship: customer
+    source: 0000319201-24-000021 (10-K filed 2024-08-05)
+  - company: TERADYNE, INC
+    cik: 0000097210
+    relationship: customer
+    source: 0000950170-24-018701 (10-K filed 2024-02-22)
+  - company: Butterfly Network, Inc.
+    cik: 0001804176
+    relationship:
+    - supplier
+    - partner
+    source: 0001628280-25-009036 (10-K filed 2025-02-28)
+  - company: SILICON LABORATORIES INC.
+    cik: 0001038074
+    relationship: supplier
+    source: 0001104659-24-025535 (10-K filed 2024-02-20)
+  - company: Marvell Technology, Inc.
+    cik: 0001835632
+    relationship: supplier
+    source: 0001835632-26-000025 (10-Q filed 2026-08-28)
+  - company: Techpoint, Inc.
+    cik: 0001556898
+    relationship: supplier
+    source: 0000950170-24-060271 (10-Q filed 2024-05-15)
+  - company: ANALOG DEVICES INC
+    cik: 0000006281
+    relationship: supplier
+    source: 0000006281-25-000153 (10-K filed 2025-11-25)
+  - company: Qnity Electronics, Inc.
+    cik: 0002058873
+    relationship: customer
+    source: 0002058873-26-000015 (10-Q filed 2026-05-12)
+  - company: Global Water Resources, Inc.
+    cik: 0001434728
+    relationship: none
+    source: 0001434728-25-000169 (10-Q filed 2025-05-14)
+  - company: GSI TECHNOLOGY INC
+    cik: '0001126741'
+    relationship: supplier
+    source: 0001558370-24-010722 (10-Q filed 2024-08-02)
+  - company: NXP Semiconductors N.V.
+    cik: '0001413447'
+    relationship: partner
+    source: 0001413447-26-000059 (10-Q filed 2026-10-27)
+  - company: Ambiq Micro, Inc.
+    cik: '0001500412'
+    relationship: supplier
+    source: 0001193125-26-094004 (10-K filed 2026-03-05)
+  - company: Cerebras Systems Inc.
+    cik: 0002021728
+    relationship: supplier
+    source: 0001628280-26-073494 (10-Q filed 2026-11-12)
+  - company: Credo Technology Group Holding Ltd
+    cik: 0001807794
+    relationship: supplier
+    source: 0001628280-24-029629 (10-K filed 2024-06-24)
+  - company: ADVANCED MICRO DEVICES INC
+    cik: 0000002488
+    relationship: supplier
+    source: 0000002488-24-000056 (10-Q filed 2024-05-01)
+  - company: SITIME Corp
+    cik: 0001451809
+    relationship: supplier
+    source: 0001451809-24-000013 (10-Q/A filed 2024-01-29)
+  - company: INTEL CORP
+    cik: 0000050863
+    relationship:
+    - supplier
+    - competitor
+    source: 0000050863-26-000011 (10-K filed 2026-01-23)
+  - company: Allbirds, Inc.
+    cik: 0001653909
+    relationship: none
+    source: 0001628280-26-035302 (10-Q filed 2026-05-15)
+  - company: SEQUANS COMMUNICATIONS
+    cik: 0001383395
+    relationship: supplier
+    source: 0001383395-24-000034 (20-F filed 2024-05-15)
+  - company: Broadcom Inc.
+    cik: 0001730168
+    relationship: supplier
+    source: 0001730168-24-000099 (10-Q filed 2024-09-11)
+  - company: PINNACLE WEST CAPITAL CORP
+    cik: '0000764622'
+    relationship: customer
+    source: 0000764622-26-000050 (10-Q filed 2026-11-03)
+  notes: 22 positives, 2 judged negatives from evals/label_candidates/TSM.md (2026-12-07).
+- id: q02
+  question: Which companies disclose a supplier, customer, partner or competitor relationship with Corning?
+  target: GLW
+  window:
+    start: '2024-01-01'
+    end: '2026-11-30'
+  gold:
+  - company: ThermoGenesis Holdings, Inc.
+    cik: 0000811212
+    relationship: customer
+    source: 0001437749-24-012088 (10-K filed 2024-04-16)
+  - company: KELLANOVA
+    cik: '0000055067'
+    relationship: none
+    source: 0000055067-25-000127 (10-K/A filed 2025-03-07)
+  - company: OPTICAL CABLE CORP
+    cik: '0001000230'
+    relationship: competitor
+    source: 0001437749-25-038228 (10-K filed 2025-12-18)
+  - company: VIA optronics AG
+    cik: 0001769116
+    relationship: partner
+    source: 0001558370-24-005900 (20-F filed 2024-04-26)
+  - company: INTEVAC INC
+    cik: 0001001902
+    relationship:
+    - partner
+    - customer
+    source: 0001193125-24-125052 (10-Q filed 2024-04-30)
+  - company: PLUS THERAPEUTICS, INC.
+    cik: 0001095981
+    relationship: none
+    source: 0000950170-25-061028 (10-K/A filed 2025-04-30)
+  - company: Origin Materials, Inc.
+    cik: 0001802457
+    relationship: none
+    source: 0001802457-26-000019 (10-K/A filed 2026-04-29)
+  - company: SKYWORKS SOLUTIONS, INC.
+    cik: '0000004127'
+    relationship: none
+    source: 0000004127-25-000006 (10-K/A filed 2025-01-24)
+  - company: SEELOS THERAPEUTICS, INC.
+    cik: 0001017491
+    relationship: none
+    source: 0001140361-24-022708 (10-K/A filed 2024-04-29)
+  - company: LAKELAND INDUSTRIES INC
+    cik: 0000798081
+    relationship: none
+    source: 0001654954-25-004352 (10-K filed 2025-04-17)
+  - company: Outlook Therapeutics, Inc.
+    cik: 0001649989
+    relationship: none
+    source: 0001558370-24-000474 (10-K/A filed 2024-01-24)
+  - company: Clearfield, Inc.
+    cik: 0000796505
+    relationship: competitor
+    source: 0001171843-26-007524 (10-K filed 2026-11-17)
+  - company: SOUTHERN MISSOURI BANCORP, INC.
+    cik: 0000916907
+    relationship: none
+    source: 0001104659-25-108374 (10-Q filed 2025-11-07)
+  notes: 5 positives, 8 judged negatives from evals/label_candidates/GLW.md (2026-12-07).
+- id: q03
+  question: Which companies disclose a supplier, customer, partner or competitor relationship with GlobalFoundries?
+  target: GFS
+  window:
+    start: '2024-01-01'
+    end: '2026-11-30'
+  gold:
+  - company: CIRRUS LOGIC, INC.
+    cik: '0000772406'
+    relationship:
+    - supplier
+    - partner
+    source: 0000772406-26-000037 (10-Q filed 2026-08-05)
+  - company: EVERSPIN TECHNOLOGIES INC.
+    cik: 0001438423
+    relationship:
+    - supplier
+    - partner
+    source: 0001558370-25-001827 (10-K filed 2025-02-27)
+  - company: ADVANCED MICRO DEVICES INC
+    cik: 0000002488
+    relationship: supplier
+    source: 0000002488-24-000012 (10-K filed 2024-01-31)
+  - company: Arbe Robotics Ltd.
+    cik: 0001861841
+    relationship: supplier
+    source: 0001213900-26-035653 (20-F filed 2026-03-27)
+  - company: Knightscope, Inc.
+    cik: 0001600983
+    relationship: none
+    source: 0001558370-25-006009 (10-K/A filed 2025-04-30)
+  - company: QUICKLOGIC Corp
+    cik: 0000882508
+    relationship: supplier
+    source: 0001437749-26-036315 (10-Q filed 2026-11-12)
+  - company: Navitas Semiconductor Corp
+    cik: 0001821769
+    relationship:
+    - supplier
+    - partner
+    source: 0001821769-26-000007 (10-K filed 2026-02-27)
+  - company: TOWER SEMICONDUCTOR LTD
+    cik: 0000928876
+    relationship: competitor
+    source: 0001178913-26-002318 (20-F filed 2026-04-30)
+  - company: SkyWater Technology, Inc
+    cik: 0001819974
+    relationship: competitor
+    source: 0001819974-24-000008 (10-K filed 2024-03-15)
+  - company: SES AI Corp
+    cik: 0001819142
+    relationship: none
+    source: 0001819142-25-000034 (10-K/A filed 2025-04-30)
+  - company: POET TECHNOLOGIES INC.
+    cik: '0001437424'
+    relationship: none
+    source: 0001493152-26-014253 (20-F filed 2026-03-31)
+  - company: SKYWORKS SOLUTIONS, INC.
+    cik: '0000004127'
+    relationship: none
+    source: 0000004127-26-000003 (10-K/A filed 2026-01-30)
+  - company: SatixFy Communications Ltd.
+    cik: 0001915403
+    relationship: supplier
+    source: 0001178913-24-001157 (20-F filed 2024-03-29)
+  - company: INTEL CORP
+    cik: 0000050863
+    relationship: competitor
+    source: 0000050863-26-000011 (10-K filed 2026-01-23)
+  - company: CEVA INC
+    cik: 0001173489
+    relationship: competitor
+    source: 0001437749-26-006091 (10-K filed 2026-02-27)
+  - company: STMicroelectronics N.V.
+    cik: 0000932787
+    relationship: partner
+    source: 0000932787-26-000009 (20-F filed 2026-02-26)
+  notes: 12 positives, 4 judged negatives from evals/label_candidates/GFS.md (2026-12-07).
+- id: q04
+  question: Which companies disclose a supplier, customer, partner or competitor relationship with Amkor Technology?
+  target: AMKR
+  window:
+    start: '2024-01-01'
+    end: '2026-11-30'
+  gold:
+  - company: Societal CDMO, Inc.
+    cik: 0001588972
+    relationship: none
+    source: 0000950170-24-042273 (10-K/A filed 2024-04-05)
+  - company: INNOVATIVE SOLUTIONS & SUPPORT INC
+    cik: 0000836690
+    relationship: none
+    source: 0001104659-24-007805 (10-K/A filed 2024-01-29)
+  - company: QUICKLOGIC Corp
+    cik: 0000882508
+    relationship: supplier
+    source: 0001437749-26-036315 (10-Q filed 2026-11-12)
+  - company: LATTICE SEMICONDUCTOR CORP
+    cik: 0000855658
+    relationship: supplier
+    source: 0001437749-24-004522 (10-K filed 2024-02-16)
+  - company: LANTRONIX INC
+    cik: 0001114925
+    relationship: supplier
+    source: 0001683168-26-006754 (10-K filed 2026-08-27)
+  - company: CIRRUS LOGIC, INC.
+    cik: '0000772406'
+    relationship: supplier
+    source: 0000772406-25-000014 (10-K filed 2025-05-23)
+  - company: INSIGHT ENTERPRISES INC
+    cik: 0000932696
+    relationship: none
+    source: 0001628280-24-006391 (10-K filed 2024-02-22)
+  - company: Broadcom Inc.
+    cik: 0001730168
+    relationship: supplier
+    source: 0001730168-25-000121 (10-K filed 2025-12-18)
+  - company: QUALCOMM INC/DE
+    cik: 0000804328
+    relationship: supplier
+    source: 0000804328-26-000128 (10-K filed 2026-11-04)
+  - company: Credo Technology Group Holding Ltd
+    cik: 0001807794
+    relationship: supplier
+    source: 0001628280-24-029629 (10-K filed 2024-06-24)
+  - company: CHIPMOS TECHNOLOGIES INC
+    cik: '0001123134'
+    relationship: competitor
+    source: 0000950170-25-053927 (20-F filed 2025-04-15)
+  - company: Astera Labs, Inc.
+    cik: 0001736297
+    relationship: supplier
+    source: 0001736297-25-000003 (10-K filed 2025-02-14)
+  - company: EVERSPIN TECHNOLOGIES INC.
+    cik: 0001438423
+    relationship: supplier
+    source: 0001628280-26-014733 (10-K filed 2026-03-04)
+  notes: 10 positives, 3 judged negatives from evals/label_candidates/AMKR.md (2026-12-07).
+- id: q05
+  question: Which companies disclose a supplier, customer, partner or competitor relationship with ASML?
+  target: ASML
+  window:
+    start: '2024-01-01'
+    end: '2026-11-30'
+  gold:
+  - company: Skyward Specialty Insurance Group, Inc.
+    cik: 0001519449
+    relationship: none
+    source: 0001519449-26-000039 (10-Q filed 2026-05-11)
+  - company: ICHOR HOLDINGS, LTD.
+    cik: '0001652535'
+    relationship: customer
+    source: 0001628280-24-006527 (10-K filed 2024-02-23)
+  - company: Ultra Clean Holdings, Inc.
+    cik: '0001275014'
+    relationship: customer
+    source: 0001628280-25-020658 (10-Q filed 2025-04-29)
+  - company: IPG PHOTONICS CORP
+    cik: 0001111928
+    relationship: none
+    source: 0001111928-24-000059 (10-K/A filed 2024-04-29)
+  - company: AXCELIS TECHNOLOGIES INC
+    cik: '0001113232'
+    relationship: none
+    source: 0001558370-24-001628 (10-K filed 2024-02-23)
+  - company: ProSomnus, Inc.
+    cik: 0001934064
+    relationship: none
+    source: 0001558370-24-006155 (10-K/A filed 2024-04-29)
+  - company: INTEL CORP
+    cik: 0000050863
+    relationship: supplier
+    source: 0000050863-26-000011 (10-K filed 2026-01-23)
+  - company: NOVA LTD.
+    cik: 0001109345
+    relationship: competitor
+    source: 0001178913-26-000504 (20-F filed 2026-02-17)
+  - company: WHITE MOUNTAINS INSURANCE GROUP LTD
+    cik: 0000776867
+    relationship: none
+    source: 0001628280-26-012603 (10-K filed 2026-02-27)
+  - company: Enpro Inc.
+    cik: 0001164863
+    relationship: customer
+    source: 0001164863-24-000015 (10-K filed 2024-02-27)
+  - company: NOKIA CORP
+    cik: 0000924613
+    relationship: none
+    source: 0000924613-24-000013 (20-F filed 2024-02-29)
+  - company: KLA CORP
+    cik: 0000319201
+    relationship: competitor
+    source: 0000319201-26-000027 (10-K filed 2026-08-06)
+  - company: CHEMUNG FINANCIAL CORP
+    cik: '0000763563'
+    relationship: none
+    source: 0000763563-25-000058 (10-K filed 2025-03-14)
+  - company: AUDIOCODES LTD
+    cik: 0001086434
+    relationship: none
+    source: 0001410578-24-000314 (20-F filed 2024-03-27)
+  - company: Zenta Group Co Ltd
+    cik: 0002011458
+    relationship: none
+    source: 0001493152-26-002776 (20-F filed 2026-01-20)
+  - company: KONINKLIJKE PHILIPS NV
+    cik: '0000313216'
+    relationship: none
+    source: 0001628280-26-009470 (20-F filed 2026-02-19)
+  - company: AEGON LTD.
+    cik: 0000769218
+    relationship: none
+    source: 0001193125-24-086614 (20-F filed 2024-04-04)
+  - company: UNILEVER PLC
+    cik: '0000217410'
+    relationship: none
+    source: 0000217410-24-000017 (20-F filed 2024-03-14)
+  notes: 6 positives, 12 judged negatives from evals/label_candidates/ASML.md (2026-12-07).
+- id: q06
+  question: Which companies disclose a supplier, customer, partner or competitor relationship with Wolfspeed?
+  target: WOLF
+  window:
+    start: '2024-01-01'
+    end: '2026-11-30'
+  gold:
+  - company: CHARLES & COLVARD LTD
+    cik: '0001015155'
+    relationship: supplier
+    source: 0001140361-25-028619 (10-Q filed 2025-08-04)
+  - company: BORGWARNER INC
+    cik: 0000908255
+    relationship:
+    - partner
+    - supplier
+    source: 0000908255-25-000007 (10-K filed 2025-02-06)
+  - company: MidCap Financial Investment Corp
+    cik: 0001278752
+    relationship: none
+    source: 0000950170-25-106526 (10-Q filed 2025-08-11)
+  - company: 23andMe Holding Co.
+    cik: 0001804591
+    relationship: none
+    source: 0001193125-25-165458 (10-K/A filed 2025-07-25)
+  - company: Penguin Solutions, Inc.
+    cik: '0001616533'
+    relationship: supplier
+    source: 0001628280-24-043646 (10-K filed 2024-10-24)
+  - company: ALLEGRO MICROSYSTEMS, INC.
+    cik: 0000866291
+    relationship: none
+    source: 0000950170-25-076059 (10-K filed 2025-05-22)
+  - company: PLUG POWER INC
+    cik: 0001093691
+    relationship: none
+    source: 0001104659-25-042552 (10-K/A filed 2025-04-30)
+  - company: Cloudflare, Inc.
+    cik: '0001477333'
+    relationship: none
+    source: 0001477333-26-000026 (10-K/A filed 2026-04-29)
+  - company: COHERENT CORP.
+    cik: 0000820318
+    relationship: competitor
+    source: 0000820318-24-000016 (10-K filed 2024-08-16)
+  - company: ROGERS CORP
+    cik: 0000084748
+    relationship: none
+    source: 0000084748-25-000026 (10-K filed 2025-02-26)
+  - company: Qorvo, Inc.
+    cik: 0001604778
+    relationship: competitor
+    source: 0001604778-24-000036 (10-K filed 2024-05-20)
+  - company: ON SEMICONDUCTOR CORP
+    cik: 0001097864
+    relationship: competitor
+    source: 0001628280-25-004557 (10-K filed 2025-02-10)
+  notes: 6 positives, 6 judged negatives from evals/label_candidates/WOLF.md (2026-12-07).

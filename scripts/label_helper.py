@@ -46,28 +46,34 @@ async def main() -> int:
     ap.add_argument("--end", default="2026-11-30")
     ap.add_argument("--docs", type=int, default=15)
     ap.add_argument("--forms", default="10-K")
+    ap.add_argument("--pages", type=int, default=3, help="result pages (100 hits each) per query")
+    ap.add_argument("--also", action="append", default=[], help="extra phrase to search, e.g. 'Corning Incorporated'")
     a = ap.parse_args()
     sec = SecClient()
     idx = await company_index(sec)
     target = idx.resolve(a.target)
     if target is None:
         raise SystemExit(f"{a.target!r} does not resolve; candidates: {[c.title for c in idx.candidates(a.target)]}")
-    names = name_variants(target)
+    names = name_variants(target) + [x for x in a.also if x not in name_variants(target)]
     clash = idx.collisions(target, names)
     clash_pats, clash_ciks = name_clash_patterns(target, clash), {c.cik for c in clash}
     start, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
     hits: dict[str, Hit] = {}
     totals = {}
     for n in names:
-        try:
-            res = await search_edgar(sec, f'"{n}"', a.forms.split(","), start, end)
-        except SecError as e:
-            print(f"search {n!r} failed: {e.kind}")
-            continue
-        totals[n] = res.total
-        for h in res.hits:
-            if h.cik != target.cik and h.cik not in clash_ciks and not h.file_type.upper().startswith("EX-"):
-                hits.setdefault(h.cik, h)  # one filing per company: the first (most relevant) hit
+        # The target's own filings and same-name registrants (Owens Corning) can fill the first pages, so page on.
+        for page in range(a.pages):
+            try:
+                res = await search_edgar(sec, f'"{n}"', a.forms.split(","), start, end, page=page)
+            except SecError as e:
+                print(f"search {n!r} page {page} failed: {e.kind}")
+                break
+            totals[n] = res.total
+            for h in res.hits:
+                if h.cik != target.cik and h.cik not in clash_ciks and not h.file_type.upper().startswith("EX-"):
+                    hits.setdefault(h.cik, h)  # one filing per company: the first (most relevant) hit
+            if (page + 1) * 100 >= res.total:
+                break
     lines = [
         f"# Label candidates: {target.title} ({target.ticker}, CIK {target.cik})",
         "",
