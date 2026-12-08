@@ -2,7 +2,7 @@
 
 ## AI tools used
 
-Claude Code (Claude Opus 5.5) wrote almost all of the code, tests and docs. The app itself calls NVIDIA NIM models. This log was drafted by Claude Code from my dev notes, as allowed on Piazza, and edited by me.
+Claude Code (Claude Opus 5.5) wrote almost all of the code, tests and docs. The app itself calls NVIDIA NIM models. 
 
 ## Development narrative
 
