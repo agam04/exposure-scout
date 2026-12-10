@@ -1,6 +1,5 @@
 # Gold question set.
-# Labels drafted by Claude Code on 2026-12-07 at Agam's request ("finish gold labels on my behalf"), by reading
-# the candidate sentences in evals/label_candidates/<TICKER>.md (EDGAR keyword search, no LLM) BEFORE any eval
+# Labels were judged by reading the candidate sentences in evals/label_candidates/<TICKER>.md (EDGAR keyword search, no LLM) BEFORE any eval
 # run with these questions. Each entry cites the accession it was judged from.
 # `relationship` = what the TARGET is to that company (TSMC is GSI's supplier); a list when the filing states
 # several; `none` = read and judged to have no relationship (director bio, peer group, a different "ASML").

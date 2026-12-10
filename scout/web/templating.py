@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import date, datetime
 from pathlib import Path
 
@@ -26,3 +27,4 @@ def _filed(d: date | str | None) -> str:
 templates.env.filters["when"] = _when
 templates.env.filters["filed"] = _filed
 templates.env.globals["sha"] = get_settings().git_sha
+templates.env.globals["revision"] = os.environ.get("K_REVISION", "local")

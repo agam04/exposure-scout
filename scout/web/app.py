@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -53,7 +54,7 @@ if get_settings().database_url_log is not None:
 @app.get("/health")
 def health() -> dict[str, Any]:
     # Cheap on purpose: no DB, no network. Cloud Run probes hit this.
-    return {"status": "ok", "sha": get_settings().git_sha}
+    return {"status": "ok", "sha": get_settings().git_sha, "revision": os.environ.get("K_REVISION", "local")}
 
 
 @app.get("/ready")

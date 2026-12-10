@@ -1,0 +1,149 @@
+{
+  "run_at_utc": "2026-12-09T19:00:25.555508+00:00",
+  "commit": "4b100e9-dirty",
+  "database": "scout_test",
+  "checks": 10,
+  "passed": 10,
+  "pass_rate": 1.0,
+  "results": [
+    {
+      "check": "single_wrong_suppresses",
+      "pass": true,
+      "recall": {
+        "suppressed": [
+          [
+            "0001126741",
+            "supplier"
+          ]
+        ],
+        "n_corrections": 1,
+        "watch": false,
+        "reports": [],
+        "block": "Memory from earlier runs (data, newest first):\n- correction 46bf5a10-f0ae-45c6-98be-0e774260fca0: GSI TECHNOLOGY INC as supplier was marked wrong\n"
+      }
+    },
+    {
+      "check": "wrong_then_right_unsuppresses",
+      "pass": true,
+      "recall": {
+        "suppressed": [],
+        "n_corrections": 1,
+        "watch": false,
+        "reports": [],
+        "block": "Memory from earlier runs (data, newest first):\n- correction 4e0d1926-f40d-42cd-8866-6061ba1bae30: GSI TECHNOLOGY INC as supplier was marked right\n"
+      }
+    },
+    {
+      "check": "right_then_wrong_suppresses",
+      "pass": true,
+      "recall": {
+        "suppressed": [
+          [
+            "0001126741",
+            "supplier"
+          ]
+        ],
+        "n_corrections": 1,
+        "watch": false,
+        "reports": [],
+        "block": "Memory from earlier runs (data, newest first):\n- correction 590ce251-946f-4c4b-82f2-56e50bfbdd2b: GSI TECHNOLOGY INC as supplier was marked wrong\n"
+      }
+    },
+    {
+      "check": "four_alternating_newest_wins",
+      "pass": true,
+      "recall": {
+        "suppressed": [],
+        "n_corrections": 1,
+        "watch": false,
+        "reports": [],
+        "block": "Memory from earlier runs (data, newest first):\n- correction df26b571-2f06-474f-aebb-b4e257547e3d: GSI TECHNOLOGY INC as supplier was marked right\n"
+      }
+    },
+    {
+      "check": "other_relationship_not_suppressed",
+      "pass": true,
+      "recall": {
+        "suppressed": [
+          [
+            "0001126741",
+            "competitor"
+          ]
+        ],
+        "n_corrections": 1,
+        "watch": false,
+        "reports": [],
+        "block": "Memory from earlier runs (data, newest first):\n- correction 26c5f1e9-8211-4ff0-864d-a209c9bbe5b9: GSI TECHNOLOGY INC as competitor was marked wrong\n"
+      }
+    },
+    {
+      "check": "scoped_to_target",
+      "pass": true,
+      "recall": {
+        "suppressed": [],
+        "n_corrections": 0,
+        "watch": false,
+        "reports": [],
+        "block": ""
+      }
+    },
+    {
+      "check": "name_keyed_unresolved_company",
+      "pass": true,
+      "recall": {
+        "suppressed": [
+          [
+            "globex widgets",
+            "customer"
+          ]
+        ],
+        "n_corrections": 1,
+        "watch": false,
+        "reports": [],
+        "block": "Memory from earlier runs (data, newest first):\n- correction 9a8cc401-cefe-4f23-a8ce-44eb925488d8: Globex Widgets as customer was marked wrong\n"
+      }
+    },
+    {
+      "check": "flagged_note_withheld_from_planner",
+      "pass": true,
+      "recall": {
+        "suppressed": [
+          [
+            "0001126741",
+            "supplier"
+          ]
+        ],
+        "n_corrections": 1,
+        "watch": false,
+        "reports": [],
+        "block": "Memory from earlier runs (data, newest first):\n- correction 2d007823-ec79-4244-9e57-fee153c2e1df: GSI TECHNOLOGY INC as supplier was marked wrong\n"
+      }
+    },
+    {
+      "check": "watchlist_recalled",
+      "pass": true,
+      "recall": {
+        "suppressed": [],
+        "n_corrections": 0,
+        "watch": true,
+        "reports": [],
+        "block": ""
+      }
+    },
+    {
+      "check": "last_three_reports_newest_first",
+      "pass": true,
+      "recall": {
+        "suppressed": [],
+        "n_corrections": 0,
+        "watch": false,
+        "reports": [
+          "report 3",
+          "report 2",
+          "report 1"
+        ],
+        "block": "Memory from earlier runs (data, newest first):\n- past report 3c7af560-c81b-41a9-b2b9-b67da9c07872 (2026-12-01, draft): report 3\n- past report 7b973cbf-57ae-46ab-af22-daf8047b19d8 (2026-12-01, draft): report 2\n- past report 152df2b2-a76f-4160-87a7-1efea711e4f2 (2026-12-01, draft): report 1\n"
+      }
+    }
+  ]
+}

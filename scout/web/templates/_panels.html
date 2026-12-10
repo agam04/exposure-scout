@@ -1,7 +1,7 @@
 <div id="panels" {% if active %}hx-get="/runs/{{ run.id }}/panels" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
 <p class="meta">
   <span class="status s-{{ run.status }}">{{ run.status }}</span>
-  · mode {{ run.mode }} · filings {{ run.window_start | filed }} to {{ run.window_end | filed }}
+  · mode {{ run.mode }} · filings {{ run.window_start | filed }} to {{ run.window_end | filed }} (UTC dates)
   · started {{ run.created_at | when }} · updated {{ run.updated_at | when }}
   {% if tokens is not none %}· {{ tokens }} LLM tokens{% endif %}
   {% if run.error %}<br><span class="error-inline">error: {{ run.error }}</span>{% endif %}
@@ -116,7 +116,8 @@
     <details><summary>before / after</summary>
       <div class="ba">
         <div><h4>Before</h4><ul>{% for sq in rv.before %}<li><strong>{{ sq.id }}</strong> {{ sq.relationship_type }} {% for q in sq.queries %}<code>{{ q }}</code> {% endfor %}</li>{% endfor %}</ul></div>
-        <div><h4>After</h4><ul>{% for sq in rv.after %}<li><strong>{{ sq.id }}</strong> {{ sq.relationship_type }} {% for q in sq.queries %}<code>{{ q }}</code> {% endfor %}</li>{% endfor %}</ul></div>
+        {% set before_ids = rv.before | map(attribute="id") | list %}
+        <div><h4>After</h4><ul>{% for sq in rv.after %}<li><strong>{{ sq.id }}</strong> {{ sq.relationship_type }} {% for q in sq.queries %}<code>{{ q }}</code> {% endfor %}{% if sq.id in before_ids %}<span class="muted"> (already researched, kept as history)</span>{% endif %}</li>{% endfor %}</ul></div>
       </div>
     </details>
   </div>

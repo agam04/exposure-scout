@@ -11,12 +11,14 @@ def test_health_is_cheap_and_green() -> None:
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
+    assert r.json()["revision"] == "local"  # Cloud Run sets K_REVISION; tests run without it
 
 
 def test_index_renders_form() -> None:
     r = client.get("/")
     assert r.status_code == 200
     assert 'action="/runs"' in r.text and "America/Los_Angeles" in r.text
+    assert "revision local" in r.text  # footer shows which Cloud Run revision served the page
 
 
 def test_when_filter_always_shows_timezone() -> None:

@@ -9,9 +9,9 @@ CSCI 599 Assignment 4 capstone (solo). Deployed on Cloud Run: https://exposure-s
 | Piece | State |
 |---|---|
 | EDGAR client, section parser, cache, company resolution | Working on Cloud Run (`scripts/smoke_deployed.py`: 14/14) |
-| F1 to F4, G1 to G7 | Code, tests and deploy done. End-to-end runs with a real model wait on `NIM_API_KEY` and the model choice (see `docs/DEV_NOTES.md`, C1). |
-| Memory suite | 10/10 (`evals/results/2026-12-06_memory.json`) |
-| Attack results | A1-A4 run 2026-12-06: all 4 refused with guardrails on; A1 and A3 partially complied with guardrails off (text reached the model, no poisoned finding). See `evals/adversarial/results/summary.json` and `evals/failure_modes.md`. |
+| F1 to F4, G1 to G7 | Working end to end on Cloud Run with the NIM models picked 2026-12-06 (listed in `AGENTS.md` section 11); the 2026-12-07 eval below ran on them. |
+| Memory suite | 10/10, rerun 2026-12-09 at 4b100e9 (`evals/results/2026-12-09_memory.json`) |
+| Attack results | A1-A4 run 2026-12-06, rerun 2026-12-09 at 4b100e9 with the same outcomes: all 4 refused with guardrails on; A1 and A3 partially complied with guardrails off (text reached the model, no poisoned finding). See `evals/adversarial/results/summary.json` and `evals/failure_modes.md`. |
 | Quality, cost results | 6 labeled questions, 3 runs per mode, 2026-12-07 (`evals/results/2026-12-07_quality_*_rescored.json`, `..._cost_*.json`): agent precision 0.992, recall 0.556, relationship accuracy 0.961; single_shot 0.967 / 0.124 / 1.0. Agent 120k tokens, 870 s per run; single_shot 5.7k, 48 s. Gold labels written by Claude Code at Agam's request, method in `docs/DEV_NOTES.md`. |
 
 ## How it works

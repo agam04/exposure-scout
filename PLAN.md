@@ -95,3 +95,5 @@ One phase at a time. Stop after each phase, show Agam what you verified, and giv
 ## Not for Claude Code
 
 Agam does these himself: gold labels, PROCESS_LOG.md, the slides, the video, and the final wording of the eval report. See `docs/DEMO_AND_RUBRIC.md`.
+
+Update 2026-12-07: Agam later asked Claude Code to draft the gold labels, PROCESS_LOG.md (allowed by a course Piazza post) and the slides; Agam reviewed and edited them. This overrides the rule above, SOUL.md rule 13 and the CLAUDE.md line for those items. Details in `docs/DEV_NOTES.md`.
