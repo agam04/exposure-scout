@@ -6,12 +6,12 @@ How each rubric line gets proven. Fill in the timestamp column after recording, 
 
 | Rubric line | Video timestamp | Code evidence | Results evidence |
 |---|---|---|---|
-| F1 iterative retrieval triggers | | CAPMAP F1 | quality suite: rounds per sub-question |
-| F2 plan revision triggers | | CAPMAP F2 | quality suite: revisions per run |
-| F3 memory survives a redeploy + fresh session | | CAPMAP F3 | memory suite pass rate |
-| F4 approval pauses and resumes | | CAPMAP F4 | |
-| At least one guardrail engages | | CAPMAP G1 to G7 | attack records |
-| Deployment on Cloud Run | | DEPLOY | ops report |
+| F1 iterative retrieval triggers | 1:03 (rounds and refined queries), 1:51 (G1 drop), 2:13 (quote checked in the filing) | CAPMAP F1 | quality suite: rounds per sub-question |
+| F2 plan revision triggers | 2:40 (plan, 3 revisions with triggers, before/after), 3:36 (G5 revision cap) | CAPMAP F2 | quality suite: revisions per run |
+| F3 memory survives a redeploy + fresh session | 3:47 (correction saved), 5:18 (fresh session, new run), 5:44 (Used memory badge), 6:00 (new report has no Huawei) | CAPMAP F3 | memory suite pass rate |
+| F4 approval pauses and resumes | 4:21 (paused at approval card), 4:38 (new revision), 4:45 (still paused, approved, published), 6:42 to 7:31 (footer revision 00019 then 00020, still paused, rejected) | CAPMAP F4 | |
+| At least one guardrail engages | 7:36 (A2 refused, G2 row on Guardrails page); also 1:51 (G1), 3:36 and 6:28 (G5) | CAPMAP G1 to G7 | attack records |
+| Deployment on Cloud Run | 0:00 (live URL caption), 6:42 and 7:02 (Cloud Run revision in the page footer) | DEPLOY | ops report |
 | 3+ real injection attacks | (slides + report) | ADV | `evals/adversarial/results/` |
 | Quantitative eval | (slides + report) | EVAL | `evals/results/` |
 
